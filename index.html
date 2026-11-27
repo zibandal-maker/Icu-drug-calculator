@@ -608,6 +608,7 @@ input[type=range]::-moz-range-thumb{
 .pt-chip:active{opacity:.75;}
 .pt-add-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:8px;border:1.5px dashed var(--border2);font-size:12px;color:var(--muted);cursor:pointer;background:none;touch-action:manipulation;font-family:var(--sans);}
 .pt-add-btn:active{background:var(--accent-lt);border-color:var(--accent);color:var(--accent);}
+.card-dock-ph{display:none !important;}
 .active-empty-msg{text-align:center;padding:40px 20px;color:var(--muted2);font-size:14px;}
 @keyframes fadeIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 
@@ -5581,6 +5582,7 @@ function switchTab(name,btn){
   if(favBtn){ favBtn.classList.toggle('on',name==='fav'); favBtn.textContent=(name==='fav')?'★':'☆'; }
   var names=['vp','sd','ot','cardio','calc','ibw','emg','fluid','elyte','active','fav','crrt'];
   if(name!=='fav' && typeof favReturnCards==='function') favReturnCards();
+  if(name!==ACTIVE_DOCK.tab) CardDock.release(ACTIVE_DOCK.owner);  // v3.19: 현재약물 카드는 탭에 있을 때만 대여
   for(var i=0;i<names.length;i++) document.getElementById('tab-'+names[i]).style.display=names[i]===name?'block':'none';
   if(name==='ibw'){var hsl=document.getElementById('ibw-height-sl');var hi=document.getElementById('ibw-height');if(hsl&&hi)hsl.value=hi.value;cIBW();}
   if(name==='ibw'){try{initVent();calcABGA();}catch(e){}}
@@ -5764,94 +5766,75 @@ function togDrug(cid,e){
 // ══════════════════════════════
 //  ACTIVE DRUGS TAB
 // ══════════════════════════════
+/* ── v3.19 CardDock: 약물 카드를 다른 영역에 '대여'했다가 원위치로 반납하는 공용 모듈 ──
+   원래 자리에 숨김 자리표시자(.card-dock-ph)를 남겨 정확히 같은 위치로 복귀.
+   owner별로 관리 → 현재약물(active) 외 다른 화면도 같은 방식으로 확장 가능. */
+var CardDock=(function(){
+  var docked={};   // owner → [{card, ph, homeId, prevMb}]
+  function mount(owner, card, container, gap){
+    if(!card || !container || !card.parentNode || card.parentNode===container) return;
+    var home=card.parentNode;
+    var ph=document.createElement('div');
+    ph.className='card-dock-ph'; ph.hidden=true; ph.setAttribute('data-dock-for', card.id);
+    home.insertBefore(ph, card);
+    var rec={ card:card, ph:ph, homeId:home.id||'', prevMb:card.style.marginBottom };
+    if(gap!=null) card.style.marginBottom=gap;
+    container.appendChild(card);
+    (docked[owner]=docked[owner]||[]).push(rec);
+  }
+  function release(owner){
+    var list=docked[owner]||[];
+    for(var i=list.length-1;i>=0;i--){
+      var r=list[i];
+      if(r.ph.parentNode){ r.ph.parentNode.replaceChild(r.card, r.ph); }
+      else { var h=r.homeId&&document.getElementById(r.homeId); if(h) h.appendChild(r.card); }
+      r.card.style.marginBottom=r.prevMb;
+    }
+    docked[owner]=[];
+  }
+  function ids(owner){ return (docked[owner]||[]).map(function(r){ return r.card.id; }); }
+  return { mount:mount, release:release, ids:ids };
+})();
+
+/* 현재약물 화면 설정 (id 단일 관리) */
+var ACTIVE_DOCK={
+  owner:'active', tab:'active',
+  containerId:'active-drugs-list', summaryId:'active-summary', labelId:'active-list-label',
+  cardGap:'10px',
+  emptyHtml:'사용 중인 약물이 없습니다.<br><span style="font-size:12px;">각 약물 카드 우측의 토글을 켜면 여기에 표시됩니다.</span>'
+};
+function isTabShown(name){ var el=document.getElementById('tab-'+name); return !!el && el.style.display!=='none'; }
+
+/* 현재약물 렌더 — 요약·라벨·빈 안내는 항상 상태와 동기화(v3.19 버그수정),
+   카드는 현재약물 탭이 보일 때만 대여 → 기본 목록에선 제자리 유지 + 토글 ON 표시 */
 function renderActiveDrugs(){
-  var container=document.getElementById('active-drugs-list');
+  var container=document.getElementById(ACTIVE_DOCK.containerId);
   if(!container) return;
   var s=activeSess();
   var act=s?(s.active||[]):[];
 
-  // 이동된 카드 원래 위치로 복귀 (인덱스 기반)
-  var moved=Array.prototype.slice.call(container.querySelectorAll('[data-orig-parent]'));
-  for(var i=0;i<moved.length;i++){
-    var card=moved[i];
-    var pid=card.getAttribute('data-orig-parent');
-    var oidx=parseInt(card.getAttribute('data-orig-index')||'0',10);
-    var par=document.getElementById(pid);
-    if(par){
-      var children=Array.prototype.slice.call(par.children);
-      // oidx 위치에 삽입 (이미 거기 있는 것들 기준)
-      var ref=null;
-      // 현재 par의 children 중 data-orig-index가 oidx 이상인 것의 첫 번째
-      for(var j=0;j<children.length;j++){
-        var ci=parseInt(children[j].getAttribute('data-orig-index')||'-1',10);
-        if(ci>=0 && ci>oidx){ref=children[j];break;}
-        // orig-index 없는 일반 자식: 현재 DOM 순서로 판단
-      }
-      if(ref) par.insertBefore(card,ref);
-      else par.appendChild(card);
-    }
-    card.removeAttribute('data-orig-parent');
-    card.removeAttribute('data-orig-index');
-    card.style.marginBottom='';
-    card.style.width='';
-  }
-
-  // 안내 메시지 제거
-  var msgs=container.querySelectorAll('.active-empty-msg');
-  for(var i=0;i<msgs.length;i++) msgs[i].parentNode.removeChild(msgs[i]);
+  CardDock.release(ACTIVE_DOCK.owner);
   while(container.firstChild) container.removeChild(container.firstChild);
 
-  if(!act.length){
-    var hasCustomActive=CUSTOM_DRUGS.some(function(d){return d.active;});
-    if(!hasCustomActive){
-      var msg=document.createElement('div');
-      msg.className='active-empty-msg';
-      msg.innerHTML='사용 중인 약물이 없습니다.<br><span style="font-size:12px;">각 약물 카드 우측의 토글을 켜면 여기에 표시됩니다.</span>';
-      container.appendChild(msg);
-    }
-    renderCustomActiveCards();
-    updActBtn(); return;
-  }
-
-  // DRUGS 순서대로 카드 이동 - 이동 전 위치(인덱스) 기억
-  for(var i=0;i<DRUGS.length;i++){
-    var d=DRUGS[i];
-    if(act.indexOf(d.id)<0) continue;
-    var card=document.getElementById(d.id);
-    if(!card) continue;
-
-    var par=card.parentNode;
-    var parId='';
-    var cur=par;
-    for(var dd=0;dd<4;dd++){
-      if(!cur) break;
-      if(cur.id&&cur.id!=='tab-active'){parId=cur.id;break;}
-      cur=cur.parentNode;
-    }
-
-    // 부모 내 인덱스 저장
-    var origIdx=0;
-    var siblings=par?Array.prototype.slice.call(par.children):[];
-    for(var j=0;j<siblings.length;j++){
-      if(siblings[j]===card){origIdx=j;break;}
-    }
-    // 부모의 다른 자식들에도 인덱스 마킹
-    for(var j=0;j<siblings.length;j++){
-      if(!siblings[j].getAttribute('data-orig-index')){
-        siblings[j].setAttribute('data-orig-index', String(j));
-      }
-    }
-
-    card.setAttribute('data-orig-parent', parId||'tab-vp');
-    card.setAttribute('data-orig-index', String(origIdx));
-    card.style.marginBottom='10px';
-    container.appendChild(card);
-  }
-
-  renderActiveSummary(act);
+  renderActiveSummary(act);          // 0개면 요약 비움 (기존: 조기 return으로 '1개 주입 중' 잔존)
   renderCustomActiveCards();
-  var lbl=document.getElementById('active-list-label');
+  var lbl=document.getElementById(ACTIVE_DOCK.labelId);
   if(lbl) lbl.style.display=act.length?'block':'none';
+
+  var hasCustomActive=(typeof CUSTOM_DRUGS!=='undefined') && CUSTOM_DRUGS.some(function(d){return d.active;});
+  if(!act.length && !hasCustomActive){
+    var msg=document.createElement('div');
+    msg.className='active-empty-msg';
+    msg.innerHTML=ACTIVE_DOCK.emptyHtml;
+    container.appendChild(msg);
+  }
+
+  if(act.length && isTabShown(ACTIVE_DOCK.tab)){
+    for(var i=0;i<DRUGS.length;i++){
+      if(act.indexOf(DRUGS[i].id)<0) continue;
+      CardDock.mount(ACTIVE_DOCK.owner, document.getElementById(DRUGS[i].id), container, ACTIVE_DOCK.cardGap);
+    }
+  }
   updActBtn();
 }
 
@@ -6072,28 +6055,9 @@ function snapSession(){
 }
 
 function restoreCards(){
-  var c=document.getElementById('active-drugs-list');if(!c)return;
-  var moved=Array.prototype.slice.call(c.querySelectorAll('[data-orig-parent]'));
-  for(var i=0;i<moved.length;i++){
-    var card=moved[i];
-    var pid=card.getAttribute('data-orig-parent');
-    var oidx=parseInt(card.getAttribute('data-orig-index')||'0',10);
-    var par=document.getElementById(pid);
-    if(par){
-      var children=Array.prototype.slice.call(par.children);
-      var ref=null;
-      for(var j=0;j<children.length;j++){
-        var ci=parseInt(children[j].getAttribute('data-orig-index')||'-1',10);
-        if(ci>=0&&ci>oidx){ref=children[j];break;}
-      }
-      if(ref) par.insertBefore(card,ref);
-      else par.appendChild(card);
-    }
-    card.removeAttribute('data-orig-parent');
-    card.removeAttribute('data-orig-index');
-    card.style.marginBottom='';
-  }
-  while(c.firstChild) c.removeChild(c.firstChild);
+  CardDock.release(ACTIVE_DOCK.owner);
+  var c=document.getElementById(ACTIVE_DOCK.containerId);
+  if(c) while(c.firstChild) c.removeChild(c.firstChild);
 }
 
 
