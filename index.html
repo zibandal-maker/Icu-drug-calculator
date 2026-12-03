@@ -1398,7 +1398,7 @@ if('serviceWorker' in navigator){
 <li><strong>승압제</strong>: 노르에피네프린, 바소프레신, 에피네프린, 페닐에프린, 도부타민, 도파민</li>
 <li><strong>진정·진통제</strong>: 덱스메데토미딘, 미다졸람, 프로포폴, 레미펜타닐, 펜타닐, 에토미데이트</li>
 <li><strong>심혈관·항부정맥</strong>: 밀리논, 딜티아젬, 에스몰롤, 라베탈롤, 아미오다론, 리도카인, 니트로글리세린</li>
-<li><strong>이외</strong>: 인슐린, 라식스(푸로세미드), 헤파린, 케프라, 소디움 바이카보네이트, 옥트레오타이드</li>
+<li><strong>이외</strong>: 인슐린, 라식스(푸로세미드), 헤파린, 케프라, 소디움 바이카보네이트, 옥트레오타이드, PPI 지속주입(에소메프라졸·판토프라졸)</li>
 </ul>
 <h2>주요 기능</h2>
 <p>멀티 환자 세션 관리, 수액 I/O 관리, IBW·CrCl·전해질 보정 계산, 응급 약물 참조, 범용 인퓨전 계산기를 제공합니다. 다크모드를 지원하며 오프라인에서도 동작합니다.</p>
@@ -3304,7 +3304,7 @@ function toggleCustomMix(drugId, btn){
     'epi':'cEpi','dobu':'cDobu','dex':'cDex','midaz':'cMidaz',
     'ultiva':'cUltiva','bec':'cBec','roc':'cRoc','lasix':'cLasix','prop':'cProp','pento':'cPento',
     'fent':'cFent','esmo':'cEsmo',
-    'milri':'cMilri','dilti':'cDilti','octreo':'cOctreo','hep':'cHep','labet':'cLabet','ins':'cIns','keppra':'cKeppra','bicarb':'cBicarb'
+    'milri':'cMilri','dilti':'cDilti','octreo':'cOctreo','ppi':'cPpi','hep':'cHep','labet':'cLabet','ins':'cIns','keppra':'cKeppra','bicarb':'cBicarb'
   };
   var fn = window[calcMap[drugId]];
   if(fn) fn();
@@ -3353,6 +3353,31 @@ var tvBasis  = 'ibw';
 //  DRUG DATA — 모든 약물 정의 (완전 모듈화)
 //  각 약물은 독립 객체: id, meta, body(HTML)
 // ══════════════════════════════════════════════
+
+/* ── v3.20 PPI 지속주입 (비정맥류 상부위장관 출혈 · 내시경 지혈 후) — DATA 단일소스 ──
+   근거: Nexium I.V. 라벨(80 mg/30분 → 8 mg/h × 72h · 간기능 Child A·B ≤6, C ≤4 mg/h · 희석 후 NS 12h/D5W 6h),
+         Protonix I.V. 라벨(재구성 후 24h 이내 사용), ACG 2021 Laine(지속 또는 간헐 고용량 3일 → PO BID 2주), ESGE 2021.
+   제제 추가 시 presets 배열에 push만 하면 탭·안정성·계산 자동 반영. */
+var PPI_CFG = {
+  key:'ppi', cardId:'c-ppi',
+  dose:{ default:8, unit:'mg/hr', min:2, max:8, step:1, concUnit:'mg', mode:'hr', quick:[4,6,8] },
+  load:{ mg:80, minutes:30 },
+  durationHr:72,
+  intermittent:'간헐 고용량 대안: 80 mg 후 40 mg 하루 2–4회 (ACG 2021 — 지속·간헐 모두 권고)',
+  stepDown:'72h 후 PO PPI 하루 2회 — 고위험 궤양은 내시경 후 2주까지',
+  presets:[
+    { id:'eso',   name:'Esomeprazole', kr:'에소메프라졸 · 넥시움주 등', vialMg:40, mixMg:80, mixMl:100,
+      stable:[{fluid:'NS', hr:12, primary:true},{fluid:'D5W', hr:6}],
+      hepatic:[{cls:'Child-Pugh A·B', max:6},{cls:'Child-Pugh C', max:4}] },
+    { id:'panto', name:'Pantoprazole', kr:'판토프라졸 · 판토록주 등', vialMg:40, mixMg:80, mixMl:100,
+      stable:[{fluid:'재구성 후', hr:24, primary:true}],
+      hepatic:[] }
+  ],
+  defaultPreset:'eso'
+};
+var PPI_STATE = { preset: PPI_CFG.defaultPreset };
+function ppiPresetById(id){ for(var i=0;i<PPI_CFG.presets.length;i++){ if(PPI_CFG.presets[i].id===id) return PPI_CFG.presets[i]; } return PPI_CFG.presets[0]; }
+function ppiConcOf(pr){ return pr.mixMg/pr.mixMl; }
 
 var DRUGS = [
 // ─────────────────────────────────────
@@ -4392,6 +4417,50 @@ var DRUGS = [
   `
 },
 {
+  id:PPI_CFG.cardId, tab:'ot', section:'other',
+  mapId:'drug:ppi_infusion',
+  color:'#be123c',
+  name:'PPI infusion',
+  nameKr:'PPI 지속주입 · 에소메프라졸/판토프라졸',
+  sub:PPI_CFG.load.mg+'mg bolus → '+PPI_CFG.dose.default+' mg/hr × '+PPI_CFG.durationHr+'h (비정맥류 출혈)',
+  badges:[['bd-red','🩸 궤양 출혈 · 지혈 후']],
+  dose:{ default:PPI_CFG.dose.default, unit:PPI_CFG.dose.unit, min:PPI_CFG.dose.min, max:PPI_CFG.dose.max,
+         conc:ppiConcOf(ppiPresetById(PPI_CFG.defaultPreset)), concUnit:PPI_CFG.dose.concUnit, mode:PPI_CFG.dose.mode },
+  body:`
+    <div class="info-row" style="gap:8px;">${PPI_CFG.presets.map(function(p){
+      return '<button class="ftab'+(p.id===PPI_CFG.defaultPreset?' active':'')+'" type="button" id="ppi-f-'+p.id+'" onclick="ppiSel(\''+p.id+'\')">'+p.name+'</button>';
+    }).join('')}</div>
+    <div id="ppi-info" class="info-row"></div>
+    <div class="mix-panel">
+      <button class="mix-ftab-custom" type="button" id="mix-btn-ppi" onclick="toggleCustomMix('ppi',this)">커스텀</button>
+      <div class="mix-custom-wrap" id="mix-custom-ppi">
+        <div class="mix-custom-row">
+          <span class="mix-custom-label">약물량</span>
+          <input class="mix-custom-inp" type="number" id="mix-drug-ppi" value="${ppiPresetById(PPI_CFG.defaultPreset).mixMg}" min="1" step="any" inputmode="decimal" oninput="updateCustomConc('ppi',cPpi)">
+          <span class="mix-custom-unit">mg</span>
+          <span class="mix-custom-unit" style="padding:0 4px;color:var(--muted2);">+</span>
+          <span class="mix-custom-label">총 용량</span>
+          <input class="mix-custom-inp" type="number" id="mix-vol-ppi" value="${ppiPresetById(PPI_CFG.defaultPreset).mixMl}" min="1" step="any" inputmode="decimal" oninput="updateCustomConc('ppi',cPpi)">
+          <span class="mix-custom-unit">mL</span>
+          <input type="hidden" id="mix-unit-ppi" value="mg">
+        </div>
+        <div class="mix-custom-result" id="mix-res-ppi">= ${ppiConcOf(ppiPresetById(PPI_CFG.defaultPreset)).toFixed(1)} mg/mL</div>
+      </div>
+    </div>
+    <div class="slider-wrap"><input type="range" id="ppi-sl" min="${PPI_CFG.dose.min}" max="${PPI_CFG.dose.max}" step="${PPI_CFG.dose.step}" style="accent-color:#be123c;" oninput="syncInput('ppi-sl','ppi-d',cPpi)"></div>
+    <div class="titration-row">
+      <button class="tit-btn" type="button" onclick="titrate('ppi-d','ppi-sl',-${PPI_CFG.dose.step},cPpi)">−</button>
+      <div class="tit-val-wrap"><input type="number" id="ppi-d" value="${PPI_CFG.dose.default}" min="${PPI_CFG.dose.min}" max="${PPI_CFG.dose.max}" step="${PPI_CFG.dose.step}" inputmode="decimal" oninput="syncSlider('ppi-d','ppi-sl');cPpi()"><span class="tit-unit">${PPI_CFG.dose.unit}</span></div>
+      <button class="tit-btn" type="button" onclick="titrate('ppi-d','ppi-sl',${PPI_CFG.dose.step},cPpi)">＋</button>
+      <span class="tit-step">± ${PPI_CFG.dose.step}</span>
+      <div class="qbtns">${PPI_CFG.dose.quick.map(function(v){ return '<button class="qbtn" type="button" onclick="setDSlider(\'ppi-d\',\'ppi-sl\','+v+',cPpi)">'+v+'</button>'; }).join('')}</div>
+    </div>
+    <div id="ppi-res" class="res-big empty"><span class="res-big-num empty">계산 대기</span></div>
+    <div id="ppi-bag"></div>
+    <div id="ppi-notes"></div>
+  `
+},
+{
   id:'c-hep', tab:'ot', section:'other',
   mapId:'drug:heparin',
   color:'#b91c1c',
@@ -4731,6 +4800,61 @@ function cOctreo(){
   var m=doseMeta('c-octreo');
   var d=parseFloat(document.getElementById('octreo-d').value)||m.default;
   renderBig('octreo-res',d/getConc('octreo',m.conc,m.concUnit),d,m.min,m.max);
+}
+/* v3.20 PPI 지속주입 — 제제 프리셋 선택 */
+function ppiSel(id){
+  PPI_STATE.preset=ppiPresetById(id).id;
+  for(var i=0;i<PPI_CFG.presets.length;i++){
+    var t=document.getElementById('ppi-f-'+PPI_CFG.presets[i].id);
+    if(t) t.classList.toggle('active', PPI_CFG.presets[i].id===PPI_STATE.preset);
+  }
+  var pr=ppiPresetById(PPI_STATE.preset);
+  var wrap=document.getElementById('mix-custom-ppi');
+  if(!(wrap && wrap.classList.contains('open'))){   // 커스텀 미사용 시 조제 기본값을 제제에 맞춤
+    var di=document.getElementById('mix-drug-ppi'), vi=document.getElementById('mix-vol-ppi'), ri=document.getElementById('mix-res-ppi');
+    if(di) di.value=pr.mixMg; if(vi) vi.value=pr.mixMl; if(ri) ri.textContent='= '+ppiConcOf(pr).toFixed(1)+' mg/mL';
+  }
+  cPpi();
+}
+/* v3.20 PPI 지속주입 — mL/hr + 백 소요시간 vs 희석 안정성 + 로딩·간기능·단계감량 */
+function cPpi(){
+  var m=doseMeta(PPI_CFG.cardId); if(!m) return;
+  var pr=ppiPresetById(PPI_STATE.preset);
+  var conc=getConc(PPI_CFG.key, ppiConcOf(pr), m.concUnit);
+  var d=parseFloat((document.getElementById('ppi-d')||{}).value)||m.default;
+  var rate=conc>0 ? d/conc : 0;
+  renderBig('ppi-res',rate,d,m.min,m.max,'mL / hr',d+' '+m.unit+' · 체중 무관 · '+conc.toFixed(2)+' mg/mL');
+
+  var info=document.getElementById('ppi-info');
+  if(info) info.innerHTML='<span class="ic">💉 '+pr.mixMg+'mg ('+pr.vialMg+'mg × '+(pr.mixMg/pr.vialMg)+'V) / '+pr.mixMl+'mL</span><span class="sep">=</span><span class="ic">농도 <b>'+ppiConcOf(pr).toFixed(1)+' mg/mL</b></span><span class="ic" style="color:var(--muted);">'+pr.kr+'</span>';
+
+  /* 백 1개 소요시간 vs 희석 후 안정성(제제별 최단 시간 기준) */
+  var wrap=document.getElementById('mix-custom-'+PPI_CFG.key);
+  var custom=!!(wrap && wrap.classList.contains('open'));
+  var vol=custom ? (parseFloat((document.getElementById('mix-vol-ppi')||{}).value)||pr.mixMl) : pr.mixMl;
+  var hrs=rate>0 ? vol/rate : 0;
+  var stabTxt=pr.stable.map(function(x){ return x.fluid+' '+x.hr+'h'; }).join(' · ');
+  var stabP=pr.stable.filter(function(x){ return x.primary; })[0]||pr.stable[0];   // 기본 희석액 기준 판정
+  var stabMin=stabP.hr;
+  var bag=document.getElementById('ppi-bag');
+  if(bag){
+    var over=hrs>stabMin;
+    bag.innerHTML='<div class="ban '+(over?'ban-caution':'ban-info')+'"><span class="ban-icon">'+(over?'⚠️':'🕒')+'</span><span>'
+      +'백 1개('+vol+' mL) 소요 ≈ <b>'+hrs.toFixed(1)+'시간</b> · 희석 후 안정성 '+stabTxt
+      +(over?' — <b>'+stabP.fluid+' 기준 안정성보다 김: '+stabMin+'시간마다 새로 조제</b>':'')
+      +'</span></div>';
+  }
+
+  var notes=document.getElementById('ppi-notes');
+  if(notes){
+    var h='<div class="ban ban-info"><span class="ban-icon">💡</span><span><b>로딩</b> '+PPI_CFG.load.mg+' mg IV '+PPI_CFG.load.minutes+'분 ('+pr.vialMg+'mg 바이알 '+(PPI_CFG.load.mg/pr.vialMg)+'V) → 지속 '+PPI_CFG.dose.default+' '+m.unit+' × '+PPI_CFG.durationHr+'h. '+PPI_CFG.intermittent+'. '+PPI_CFG.stepDown+'.</span></div>';
+    if(pr.hepatic && pr.hepatic.length){   // Child-Pugh 등급은 앱이 모름 → 판정 없이 중립 안내
+      h+='<div class="ban ban-info"><span class="ban-icon">🫀</span><span><b>간기능 저하 시 지속주입 상한</b> ('+pr.name+' 라벨): '
+        +pr.hepatic.map(function(x){ return x.cls+' ≤'+x.max+' '+m.unit; }).join(' · ')
+        +' — 해당 시 빠른 버튼 '+pr.hepatic.map(function(x){ return x.max; }).join('/')+' 사용. 로딩 용량은 조정 불필요.</span></div>';
+    }
+    notes.innerHTML=h;
+  }
 }
 function cHep(){
   var m=doseMeta('c-hep');
@@ -6072,7 +6196,8 @@ function applySession(sid){
   var slPairs=[['norepi-d','norepi-sl'],['epi-d','epi-sl'],['dobu-d','dobu-sl'],['dopa-d','dopa-sl'],
     ['esmo-d','esmo-sl'],['dex-d','dex-sl'],['midaz-d','midaz-sl'],['ultiva-d','ultiva-sl'],
     ['bec-d','bec-sl'],['lasix-d','lasix-sl'],['prop-d','prop-sl'],['pento-d','pento-sl'],['fent-d','fent-sl']];
-  for(var i=0;i<slPairs.length;i++)syncSlider(slPairs[i][0],slPairs[i][1]);
+  var pairs=(typeof sliders!=='undefined' && sliders.length)?sliders:slPairs;  // v3.20: 부트 sliders 단일 목록 우선
+  for(var i=0;i<pairs.length;i++)syncSlider(pairs[i][0],pairs[i][1]);
   var allTogs=document.querySelectorAll('[id^="tog-"]');
   for(var i=0;i<allTogs.length;i++){
     var cid=allTogs[i].id.replace('tog-','');
@@ -6622,6 +6747,7 @@ function initSessions(){
   } else {
     if(!findSess(ACTIVE_SID))ACTIVE_SID=SESSIONS[0].id;
     applySession(ACTIVE_SID);
+    updateAll();   // v3.20 버그수정: 저장 용량 복원 후 재계산(기존엔 입력값≠표시 mL/hr)
   }
   renderSessBar();renderActiveDrugs();updActBtn();
   loadFav();
@@ -6967,7 +7093,7 @@ function updateAll(){
   cNorepi();cEpi();cDobu();cMilri();cDopa();cEsmo();cPhe();cDilti();
   cDex();cMidaz();cUltiva();cEtom();cHalo();cBec();cLasix();cLabet();
   cLido();cNalox();
-  cProp();cPento();cFent();cRoc();cSug();cIns();cOctreo();cHep();cKeppra();cBicarb();
+  cProp();cPento();cFent();cRoc();cSug();cIns();cOctreo();cPpi();cHep();cKeppra();cBicarb();
   // 체중 의존 모듈도 갱신
   if(typeof updateFluidCalc==='function') updateFluidCalc();
   if(typeof calcNaCorrection==='function') calcNaCorrection();
@@ -7002,7 +7128,7 @@ var sliders=[
   ['dopa-d','dopa-sl'],['esmo-d','esmo-sl'],['dex-d','dex-sl'],
   ['midaz-d','midaz-sl'],['ultiva-d','ultiva-sl'],['bec-d','bec-sl'],['roc-d','roc-sl'],['pento-d','pento-sl'],
   ['lasix-d','lasix-sl'],['prop-d','prop-sl'],['fent-d','fent-sl'],
-  ['milri-d','milri-sl'],['dilti-d','dilti-sl'],['octreo-d','octreo-sl'],['hep-d','hep-sl'],['labet-d','labet-sl']
+  ['milri-d','milri-sl'],['dilti-d','dilti-sl'],['octreo-d','octreo-sl'],['ppi-d','ppi-sl'],['hep-d','hep-sl'],['labet-d','labet-sl']
 ];
 for(var i=0;i<sliders.length;i++) syncSlider(sliders[i][0],sliders[i][1]);
 tog('c-norepi');
