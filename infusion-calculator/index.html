@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ko" data-route="infusion-calculator" data-route-tab="calc">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>범용 인퓨전 계산기 (농도·mL/hr·용량 변환) | ICU 약물 계산기</title>
+<meta name="description" content="어떤 약물이든 믹스 농도를 넣으면 용량 ↔ mL/hr를 변환합니다. mg·mcg·unit, /kg/min·/hr 단위 지원.">
+<meta name="keywords" content="범용, 인퓨전, infusion, mL/hr, 농도, 희석, drip rate, 커스텀">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://icucalc.kr/infusion-calculator/">
+<meta name="google-site-verification" content="860d075650487ad0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="범용 인퓨전 계산기 (농도·mL/hr·용량 변환) | ICU 약물 계산기">
+<meta property="og:description" content="어떤 약물이든 믹스 농도를 넣으면 용량 ↔ mL/hr를 변환합니다. mg·mcg·unit, /kg/min·/hr 단위 지원.">
+<meta property="og:url" content="https://icucalc.kr/infusion-calculator/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ICU 약물 계산기">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalWebPage","name":"범용 인퓨전 계산기","headline":"범용 인퓨전 계산기 (농도·mL/hr·용량 변환)","description":"어떤 약물이든 믹스 농도를 넣으면 용량 ↔ mL/hr를 변환합니다. mg·mcg·unit, /kg/min·/hr 단위 지원.","url":"https://icucalc.kr/infusion-calculator/","inLanguage":"ko","dateModified":"2026-12-09","audience":{"@type":"MedicalAudience","audienceType":"Clinician"},"keywords":"범용, 인퓨전, infusion, mL/hr, 농도, 희석, drip rate, 커스텀","isPartOf":{"@type":"WebSite","name":"ICU 약물 계산기","url":"https://icucalc.kr/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ICU 약물 계산기","item":"https://icucalc.kr/"},{"@type":"ListItem","position":2,"name":"계산","item":"https://icucalc.kr/infusion-calculator/"},{"@type":"ListItem","position":3,"name":"범용계산기","item":"https://icucalc.kr/infusion-calculator/"}]}</script>
+<meta name="icucalc:root" content="/">
+<meta name="icucalc:build" content="4.0.0-beta.1 prod ef04d8bc">
+<link rel="stylesheet" href="/assets/css/app.css?v=ef04d8bc">
+<link rel="stylesheet" href="/assets/css/nav.css?v=ef04d8bc">
+<script src="/assets/js/app-links.js?v=ef04d8bc"></script>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#3a5fc8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ICU계산기">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<noscript><div style="max-width:760px;margin:0 auto;padding:24px 18px;font-family:sans-serif;line-height:1.7;">
+<h1>범용 인퓨전 계산기</h1><p>어떤 약물이든 믹스 농도를 넣으면 용량 ↔ mL/hr를 변환합니다. mg·mcg·unit, /kg/min·/hr 단위 지원.</p><p>목록에 없는 약물도 믹스 정보만으로 주입 속도와 용량을 계산할 수 있습니다.</p>
+
+<h2>전체 계산기</h2><ul><li><a href="/vasopressor/">승압제·강심제 용량 계산</a></li><li><a href="/sedation/">진정·진통·근이완제 용량 계산</a></li><li><a href="/cardiovascular/">심혈관·항부정맥·강압제 용량 계산</a></li><li><a href="/other-drugs/">인슐린·헤파린·이뇨제·PPI·길항제 용량 계산</a></li><li><a href="/antibiotics/">ICU 항생제 용량 — 신기능·투석·CRRT·간기능 조절</a></li><li><a href="/electrolyte/">전해질 교정 · 신기능 · 삼투압 계산</a></li><li><a href="/infusion-calculator/">범용 인퓨전 계산기</a></li><li><a href="/scores/">중환자 중증도·장기부전 점수</a></li><li><a href="/ventilator/">인공호흡기 · ABGA · 폐보호 환기 · 이탈 계산</a></li><li><a href="/crrt/">CRRT(CKRT) 처방 참고 계산</a></li><li><a href="/fluid-nutrition/">수액 I/O 관리 · ICU 영양 목표</a></li><li><a href="/emergency/">응급약물 신속 참조 용량</a></li><li><a href="/toxicology/">중독 처치 · 해독제 용량 (국내 자료 기반)</a></li></ul>
+<p>본 계산기의 모든 용량과 계산은 참고용이며, 실제 투여 전 반드시 독립적으로 재확인하십시오. JavaScript를 활성화하면 전체 계산 기능을 사용할 수 있습니다.</p>
+</div></noscript>
+<div class="app">
+
+<div class="app-header">
+  <div class="hdr-l">
+    <div class="logo">💊</div>
+    <div class="hdr-title">ICU 약물 계산기</div>
+  </div>
+  <div class="hdr-r">
+    <a class="hdr-sibling" href="https://chronic-disease-dun.vercel.app/" target="_blank" rel="noopener">🩺 만성질환 가이드</a>
+    <a class="hdr-app" data-applink="android" data-placement="header" href="#" target="_blank" rel="noopener" aria-label="안드로이드 앱 (Google Play)" title="안드로이드 앱 (Google Play)" hidden>📱<span class="hdr-app-txt" data-app-text="header"></span></a>
+    <button class="hdr-feedback" type="button" onclick="openFeedback()">💬<span class="hdr-fb-txt"> 피드백</span></button>
+    <button class="theme-toggle" type="button" onclick="toggleTheme()" id="theme-toggle" aria-label="다크모드 전환" title="다크모드 전환">🌙</button>
+  </div>
+</div>
+
+<div class="sticky-bar" id="sticky-bar">
+  <div class="session-bar" id="session-bar"></div>
+  <div class="pt-compact" id="pt-compact">
+    <div class="pt-compact-name">
+      <input class="pt-name-inp" type="text" id="ptName" placeholder="환자명" inputmode="text">
+    </div>
+    <div class="pt-compact-wt">
+      <button class="pt-wt-step" type="button" onclick="stepBwt(-1)">−</button>
+      <input type="number" id="bwt" value="60" min="20" max="200" step="1" inputmode="decimal" oninput="updateAll()">
+      <span class="pt-wt-unit">kg</span>
+      <button class="pt-wt-step" type="button" onclick="stepBwt(1)">＋</button>
+    </div>
+    <button class="pt-edit-btn" type="button" onclick="togPtPanel()" id="pt-edit-btn" aria-label="빠른설정" title="빠른설정">⚙️</button>
+    <button class="pt-active-btn" type="button" onclick="switchTab('active',this)" id="pt-active-btn">💉 현재약물<span class="pt-active-cnt" id="pt-active-cnt"></span></button>
+    <button class="pt-fav-btn" type="button" onclick="switchTab('fav',this)" id="pt-fav-btn" aria-label="약물 즐겨찾기" title="약물 즐겨찾기">☆</button>
+  </div>
+  <div class="pt-quick-wrap" id="pt-quick-wrap" style="display:none;">
+    <span class="pt-quick-lbl">빠른 체중</span>
+    <button class="qbtn" type="button" onclick="setBwt(45)">45</button>
+    <button class="qbtn" type="button" onclick="setBwt(50)">50</button>
+    <button class="qbtn" type="button" onclick="setBwt(55)">55</button>
+    <button class="qbtn" type="button" onclick="setBwt(60)">60</button>
+    <button class="qbtn" type="button" onclick="setBwt(65)">65</button>
+    <button class="qbtn" type="button" onclick="setBwt(70)">70</button>
+    <button class="qbtn" type="button" onclick="setBwt(75)">75</button>
+    <button class="qbtn" type="button" onclick="setBwt(80)">80</button>
+  </div>
+  <nav class="gnav" id="gnav" aria-label="주 메뉴">
+<button type="button" class="gnav-btn" data-group="drug" aria-haspopup="true" aria-expanded="false"><span class="gnav-ic" aria-hidden="true">💊</span><span class="gnav-lb">약물</span><span class="gnav-cur" data-cur></span><span class="gnav-caret" aria-hidden="true">▾</span></button>
+<button type="button" class="gnav-btn" data-group="calc" aria-haspopup="true" aria-expanded="false"><span class="gnav-ic" aria-hidden="true">🧮</span><span class="gnav-lb">계산</span><span class="gnav-cur" data-cur></span><span class="gnav-caret" aria-hidden="true">▾</span></button>
+<a class="gnav-btn" href="/ventilator/" data-group="vent" data-direct="ibw"><span class="gnav-ic" aria-hidden="true">🫁</span><span class="gnav-lb">Vent<sup class="ni-beta">β</sup></span></a>
+<a class="gnav-btn" href="/crrt/" data-group="crrt" data-direct="crrt"><span class="gnav-ic" aria-hidden="true">💧</span><span class="gnav-lb">CRRT<sup class="ni-beta">β</sup></span></a>
+<a class="gnav-btn" href="/fluid-nutrition/" data-group="fluid" data-direct="fluid"><span class="gnav-ic" aria-hidden="true">🥤</span><span class="gnav-lb">수액·영양</span></a>
+<button type="button" class="gnav-btn" data-group="emg" aria-haspopup="true" aria-expanded="false"><span class="gnav-ic" aria-hidden="true">🚨</span><span class="gnav-lb">응급</span><span class="gnav-cur" data-cur></span><span class="gnav-caret" aria-hidden="true">▾</span></button>
+<button type="button" class="gnav-btn gnav-all" data-menu="all" aria-haspopup="dialog" aria-expanded="false" title="전체 메뉴·검색 ( / )"><span class="gnav-ic" aria-hidden="true">🔍</span><span class="gnav-lb">검색</span></button>
+</nav>
+</div><!-- /sticky-bar -->
+
+<div class="notice-beta notice-app" id="notice-app-android" hidden>
+  <button class="nb-x" type="button" data-app-dismiss aria-label="닫기">×</button>
+  <div class="nb-ic">📱</div>
+  <div class="nb-body">
+    <div class="nb-title" data-app-text="bannerTitle"></div>
+    <div class="nb-desc" data-app-text="bannerDesc"></div>
+    <div class="nb-actions">
+      <a class="nb-cta" data-applink="android" data-placement="banner" href="#" target="_blank" rel="noopener" data-app-text="bannerCta"></a>
+      <button class="nb-later" type="button" data-app-dismiss data-app-text="later"></button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-vp"></div>
+<div id="tab-sd" style="display:none;"></div>
+<div id="tab-ot" style="display:none;"></div>
+<div id="tab-cardio" style="display:none;"></div>
+<div id="tab-calc" style="display:none;">
+
+  <div class="calc-card">
+    <div class="calc-card-hdr">🧮 범용 인퓨전 계산기 <span class="calc-hdr-sub">모든 약물·단위 커스텀</span></div>
+
+    <!-- 1. 믹스 (농도 산출) -->
+    <div class="calc-sec">
+      <div class="calc-sec-lbl">① 약물 믹스 → 농도</div>
+      <div class="calc-row">
+        <div class="calc-field">
+          <span class="calc-f-lbl">약물량</span>
+          <input type="number" id="uc-drug" value="200" min="0" step="any" inputmode="decimal" oninput="ucCalc()">
+        </div>
+        <div class="calc-field">
+          <span class="calc-f-lbl">단위</span>
+          <select id="uc-drug-unit" onchange="ucCalc()">
+            <option value="mg">mg</option>
+            <option value="mcg">mcg</option>
+            <option value="g">g</option>
+            <option value="unit">unit</option>
+            <option value="meq">mEq</option>
+          </select>
+        </div>
+        <div class="calc-plus">+</div>
+        <div class="calc-field">
+          <span class="calc-f-lbl">수액량</span>
+          <div class="calc-inp-suffix"><input type="number" id="uc-vol" value="200" min="0.1" step="any" inputmode="decimal" oninput="ucCalc()"><span class="calc-sfx">mL</span></div>
+        </div>
+      </div>
+      <div class="calc-conc-out" id="uc-conc-out">농도: — </div>
+    </div>
+
+    <!-- 2. 방향 선택 -->
+    <div class="calc-dir-row">
+      <button class="calc-dir-btn active" type="button" id="uc-dir-fwd" onclick="ucSetDir('fwd')">용량 → 속도 (mL/hr)</button>
+      <button class="calc-dir-btn" type="button" id="uc-dir-rev" onclick="ucSetDir('rev')">속도 → 용량</button>
+    </div>
+
+    <!-- 3-A. 정방향: dose → rate -->
+    <div class="calc-sec" id="uc-fwd-panel">
+      <div class="calc-sec-lbl">② 목표 용량 → 주입 속도</div>
+      <div class="calc-row">
+        <div class="calc-field">
+          <span class="calc-f-lbl">용량</span>
+          <input type="number" id="uc-dose" value="5" min="0" step="any" inputmode="decimal" oninput="ucCalc()">
+        </div>
+        <div class="calc-field">
+          <span class="calc-f-lbl">단위</span>
+          <select id="uc-dose-unit" onchange="ucCalc()">
+            <option value="mcgkgmin">mcg/kg/min</option>
+            <option value="mcgkghr">mcg/kg/hr</option>
+            <option value="mgkgmin">mg/kg/min</option>
+            <option value="mgkghr">mg/kg/hr</option>
+            <option value="mcgmin">mcg/min</option>
+            <option value="mcghr">mcg/hr</option>
+            <option value="mgmin">mg/min</option>
+            <option value="mghr">mg/hr</option>
+            <option value="unitkghr">U/kg/hr</option>
+            <option value="unithr">U/hr</option>
+            <option value="unitmin">U/min</option>
+          </select>
+        </div>
+      </div>
+      <div class="calc-result-big" id="uc-rate-out"><span class="calc-res-empty">입력 후 계산</span></div>
+    </div>
+
+    <!-- 3-B. 역방향: rate → dose -->
+    <div class="calc-sec" id="uc-rev-panel" style="display:none;">
+      <div class="calc-sec-lbl">② 주입 속도 → 투여 용량</div>
+      <div class="calc-row">
+        <div class="calc-field">
+          <span class="calc-f-lbl">주입속도</span>
+          <div class="calc-inp-suffix"><input type="number" id="uc-rate-in" value="10" min="0" step="any" inputmode="decimal" oninput="ucCalc()"><span class="calc-sfx">mL/hr</span></div>
+        </div>
+        <div class="calc-field">
+          <span class="calc-f-lbl">출력 단위</span>
+          <select id="uc-out-unit" onchange="ucCalc()">
+            <option value="mcgkgmin">mcg/kg/min</option>
+            <option value="mcgkghr">mcg/kg/hr</option>
+            <option value="mgkghr">mg/kg/hr</option>
+            <option value="mcgmin">mcg/min</option>
+            <option value="mgmin">mg/min</option>
+            <option value="mghr">mg/hr</option>
+            <option value="unitkghr">U/kg/hr</option>
+            <option value="unithr">U/hr</option>
+          </select>
+        </div>
+      </div>
+      <div class="calc-result-big" id="uc-dose-out"><span class="calc-res-empty">입력 후 계산</span></div>
+    </div>
+
+    
+
+    <div class="ban-info" style="margin-top:14px;"><span class="ban-icon">⚠️</span><span>체중은 상단 환자 정보의 값을 사용합니다. 계산 결과는 참고용이며, 투여 전 다시 확인하는 것이 좋습니다.</span></div>
+  </div>
+
+  <!-- ===== v3.6 커스텀 약물 생성 ===== -->
+  <div class="calc-card custom-builder-card">
+    <div class="calc-title">➕ 커스텀 약물 <span class="calc-subtitle">목록에 없는 약 직접 정의 · 폰 저장</span></div>
+    <button class="custom-add-btn" type="button" onclick="toggleCustomForm()">＋ 새 커스텀 약물 추가</button>
+    <div class="custom-form" id="custom-form" style="display:none;">
+      <div class="custom-form-row">
+        <label>약물명</label>
+        <input type="text" id="cd-name" placeholder="예: Phenylephrine" maxlength="40">
+      </div>
+      <div class="custom-form-row">
+        <label>약물량</label>
+        <input type="number" id="cd-amount" placeholder="200" min="0.001" step="any" inputmode="decimal">
+        <select id="cd-unit"><option value="mg">mg</option><option value="mcg">mcg</option><option value="unit">unit</option><option value="mEq">mEq</option></select>
+      </div>
+      <div class="custom-form-row">
+        <label>총 용량</label>
+        <input type="number" id="cd-volume" placeholder="50" min="1" step="any" inputmode="decimal">
+        <span class="custom-form-unit">mL</span>
+      </div>
+      <div class="custom-form-actions">
+        <button class="custom-form-create" type="button" onclick="addCustomDrug()">생성</button>
+        <button class="custom-form-cancel" type="button" onclick="toggleCustomForm()">취소</button>
+      </div>
+      <div class="custom-form-note">mg·mcg 약물만 mcg/kg/min 환산 가능 · unit·mEq는 mL/hr 계산만</div>
+    </div>
+    <div id="custom-drug-list"></div>
+  </div>
+
+</div>
+
+
+<div id="tab-elyte" style="display:none;">
+  <div class="elyte-acc">
+    <button class="elyte-acc-btn open" onclick="toggleElyteAcc(this)">🧪 Na 교정 계산기 <span class="eacc-sub">저/고Na · Adrogué-Madias</span><span class="eacc-arrow">▴</span></button>
+    <div class="elyte-acc-body" style="max-height:none;">
+  <div class="calc-card">
+    <div class="calc-title" style="display:none;">Na</div>
+
+    <div class="elyte-warn-top">⚠️ Na는 1가 이온: <b>1 mmol/L = 1 mEq/L</b> (동일). 모든 값 참고용 · 실제 교정은 2시간마다 Na 재측정 필수</div>
+
+    <div class="elyte-inputs">
+      <div class="elyte-field">
+        <label>현재 혈청 Na</label>
+        <div class="elyte-inp-wrap"><input type="number" id="na-cur" value="120" min="100" max="180" step="1" inputmode="decimal" oninput="calcNaCorrection()"><span>mmol/L</span></div>
+      </div>
+      <div class="elyte-field">
+        <label>목표 Na (24h)</label>
+        <div class="elyte-inp-wrap"><input type="number" id="na-target" value="128" min="100" max="180" step="1" inputmode="decimal" oninput="calcNaCorrection()"><span>mmol/L</span></div>
+      </div>
+      <div class="elyte-field">
+        <label>성별 (TBW 계수)</label>
+        <select id="na-sex" onchange="calcNaCorrection()">
+          <option value="0.6">남성 (0.6)</option>
+          <option value="0.5">여성 (0.5)</option>
+          <option value="0.5">고령 남성 (0.5)</option>
+          <option value="0.45">고령 여성 (0.45)</option>
+        </select>
+      </div>
+      <div class="elyte-field">
+        <label>수액 종류</label>
+        <select id="na-fluid" onchange="calcNaCorrection()">
+          <option value="513">3% NaCl (513 mmol/L)</option>
+          <option value="154">0.9% NS (154)</option>
+          <option value="77">0.45% Half saline (77)</option>
+          <option value="0">D5W / 자유수 (0)</option>
+        </select>
+      </div>
+    </div>
+    <label class="elyte-highrisk" style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12.5px;cursor:pointer;">
+      <input type="checkbox" id="na-highrisk" onchange="calcNaCorrection()" style="width:16px;height:16px;">
+      <span>⚠️ <b>고위험군</b> (간질환·알코올·영양실조·저칼륨혈증·중증저Na &lt;115–120) — 24h 한계 ≤6으로 강화</span>
+    </label>
+    <div class="elyte-note-wt">체중 <b id="na-wt-disp">60</b> kg (상단 환자 정보) · TBW = <b id="na-tbw-disp">36.0</b> L</div>
+
+    <!-- 방향·안전 판정 -->
+    <div id="na-direction" class="elyte-direction"></div>
+
+    <!-- 교정속도별 주입속도 -->
+    <div class="elyte-rate-title">📊 교정 속도별 권장 주입 속도</div>
+    <div class="elyte-rate-table">
+      <div class="elyte-rate-hdr"><span>교정 속도</span><span>예상 24h ΔNa</span><span>주입 속도</span></div>
+      <div class="elyte-rate-row" id="na-row-05"><span>0.5 mmol/L/hr</span><span class="ert-delta">—</span><span class="ert-rate">—</span></div>
+      <div class="elyte-rate-row" id="na-row-075"><span>0.75 mmol/L/hr</span><span class="ert-delta">—</span><span class="ert-rate">—</span></div>
+      <div class="elyte-rate-row" id="na-row-10"><span>1.0 mmol/L/hr</span><span class="ert-delta">—</span><span class="ert-rate">—</span></div>
+    </div>
+
+    <!-- Adrogue-Madias 1L 효과 -->
+    <div class="elyte-am" id="na-am"></div>
+
+    <!-- 안전 가드 -->
+    <div class="elyte-safety" id="na-safety"></div>
+
+    <div class="elyte-ref">
+      <b>Adrogué-Madias:</b> ΔNa(1L) = (수액Na − 혈청Na) / (TBW + 1) · 주입속도 = 목표ΔNa/hr ÷ ΔNa(1L) × 1000<br>
+      <b>안전 한계:</b> 저Na 교정 ≤8 mmol/L/24h (고위험 ≤6) · 고Na 교정 ≤0.5 mmol/L/hr (≤10/24h) · 출처: Sterns 2024, Adrogué-Madias NEJM 2000, MDCalc #480
+    </div>
+  </div>
+    </div>
+  </div>
+
+
+  <!-- ===== v3.5b §3 보정 칼슘 ===== -->
+  <div class="elyte-acc">
+    <button class="elyte-acc-btn" onclick="toggleElyteAcc(this)">🦴 보정 칼슘 <span class="eacc-sub">알부민 보정 · Payne</span><span class="eacc-arrow">▾</span></button>
+    <div class="elyte-acc-body">
+      <div class="elyte-acc-pad">
+        <div class="elyte-inputs">
+          <div class="elyte-field"><label>측정 Ca</label>
+            <div class="elyte-inp-wrap"><input type="number" id="cca-ca" value="8.0" min="3" max="15" step="0.1" inputmode="decimal" oninput="calcCorrCa()"><span>mg/dL</span></div></div>
+          <div class="elyte-field"><label>알부민</label>
+            <div class="elyte-inp-wrap"><input type="number" id="cca-alb" value="2.0" min="1" max="6" step="0.1" inputmode="decimal" oninput="calcCorrCa()"><span>g/dL</span></div></div>
+        </div>
+        <div id="cca-out"></div>
+        <div class="elyte-ref"><b>보정 Ca</b> = 측정 Ca + 0.8×(4.0 − 알부민) · 중증 저알부민혈증에선 부정확 → iCa 우선 · 출처: Payne 1973</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== v3.5b §4 신기능 ===== -->
+  <div class="elyte-acc">
+    <button class="elyte-acc-btn" onclick="toggleElyteAcc(this)">🫘 신기능 CrCl / eGFR <span class="eacc-sub">약물용량 vs 병기</span><span class="eacc-arrow">▾</span></button>
+    <div class="elyte-acc-body">
+      <div class="elyte-acc-pad">
+        <div class="elyte-warn-top">⚠️ <b>약물 용량조절 = CrCl(Cockcroft-Gault)</b> · <b>CKD 병기 = eGFR(CKD-EPI)</b> — 용도가 다르니 섞지 말 것</div>
+        <div class="elyte-inputs">
+          <div class="elyte-field"><label>나이</label>
+            <div class="elyte-inp-wrap"><input type="number" id="crcl-age" value="70" min="18" max="120" step="1" inputmode="decimal" oninput="calcCrCl()"><span>세</span></div></div>
+          <div class="elyte-field"><label>혈청 Cr</label>
+            <div class="elyte-inp-wrap"><input type="number" id="crcl-scr" value="1.0" min="0.2" max="15" step="0.1" inputmode="decimal" oninput="calcCrCl()"><span>mg/dL</span></div></div>
+          <div class="elyte-field"><label>성별</label>
+            <div class="sex-toggle">
+              <button type="button" class="sex-btn active" id="crcl-sex-m" onclick="setCrclSex('M')">남성</button>
+              <button type="button" class="sex-btn" id="crcl-sex-f" onclick="setCrclSex('F')">여성</button>
+              <input type="hidden" id="crcl-sex" value="M">
+            </div></div>
+        </div>
+        <div class="elyte-note-wt">체중 <b id="crcl-wt-disp">60</b> kg (상단 환자 정보 연동)</div>
+        <div id="crcl-out"></div>
+        <div class="elyte-ref"><b>CG:</b> (140−나이)×체중/(72×SCr)×(여 0.85) → mL/min · <b>CKD-EPI 2021</b> race-free → mL/min/1.73㎡ · 출처: Cockcroft-Gault Nephron 1976, Inker NEJM 2021, KDIGO 2024</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== v3.5b §5 삼투압 ===== -->
+  <div class="elyte-acc">
+    <button class="elyte-acc-btn" onclick="toggleElyteAcc(this)">💧 혈청 삼투압 + Osm gap <span class="eacc-sub">중독 감별 · ABGA 연계</span><span class="eacc-arrow">▾</span></button>
+    <div class="elyte-acc-body">
+      <div class="elyte-acc-pad">
+        <div class="elyte-inputs">
+          <div class="elyte-field"><label>Na</label>
+            <div class="elyte-inp-wrap"><input type="number" id="osm-na" value="140" min="100" max="180" step="1" inputmode="decimal" oninput="calcOsm()"><span>mEq/L</span></div></div>
+          <div class="elyte-field"><label>혈당</label>
+            <div class="elyte-inp-wrap"><input type="number" id="osm-glu" value="90" min="0" max="1500" step="1" inputmode="decimal" oninput="calcOsm()"><span>mg/dL</span></div></div>
+          <div class="elyte-field"><label>BUN</label>
+            <div class="elyte-inp-wrap"><input type="number" id="osm-bun" value="14" min="0" max="200" step="1" inputmode="decimal" oninput="calcOsm()"><span>mg/dL</span></div></div>
+          <div class="elyte-field"><label>측정 삼투압 (선택)</label>
+            <div class="elyte-inp-wrap"><input type="number" id="osm-meas" value="" min="200" max="400" step="1" inputmode="decimal" placeholder="입력시 gap" oninput="calcOsm()"><span>mOsm/kg</span></div></div>
+        </div>
+        <div id="osm-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== v3.5b §6 K 교정·보충 ===== -->
+  <div class="elyte-acc">
+    <button class="elyte-acc-btn" onclick="toggleElyteAcc(this)">⚡ K⁺ 교정 · 보충 처방 <span class="eacc-sub">저K 보충예시 · 고K 응급세트</span><span class="eacc-arrow">▾</span></button>
+    <div class="elyte-acc-body">
+      <div class="elyte-acc-pad">
+        <div class="elyte-inputs">
+          <div class="elyte-field"><label>혈청 K</label>
+            <div class="elyte-inp-wrap"><input type="number" id="k-cur" value="3.0" min="1" max="9" step="0.1" inputmode="decimal" oninput="calcKCorr()"><span>mEq/L</span></div></div>
+        </div>
+        <div id="k-out"></div>
+        <div class="elyte-ref"><b>저K:</b> 20mEq/100mL NS 표준, 2시간/회 · 말초 ≤10mEq/hr·≤40mEq/L, 중심 ≤20mEq/hr · <b>고K:</b> 막안정화→shift→제거 · 출처: KDIGO 2018(EJEM 2020), Kruse 1990, ICU 전해질 프로토콜(UMich·DMC)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== v3.5b §7 Mg 보충 ===== -->
+  <div class="elyte-acc">
+    <button class="elyte-acc-btn" onclick="toggleElyteAcc(this)">🧲 Mg 보충 처방 <span class="eacc-sub">level별 용량·희석·시간</span><span class="eacc-arrow">▾</span></button>
+    <div class="elyte-acc-body">
+      <div class="elyte-acc-pad">
+        <div class="elyte-inputs">
+          <div class="elyte-field"><label>혈청 Mg</label>
+            <div class="elyte-inp-wrap"><input type="number" id="mg-cur" value="1.4" min="0.5" max="5" step="0.1" inputmode="decimal" oninput="calcMgRep()"><span>mg/dL</span></div></div>
+        </div>
+        <div id="mg-out"></div>
+        <div class="elyte-ref">MgSO₄ 1g=8mEq=4mmol · IV 약 50%만 보유→느린주입 유리 · 신부전 감량 · 출처: Wellington ICU, UMich, DMC 프로토콜</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== v3.5b §8 PO4 보충 ===== -->
+  <div class="elyte-acc">
+    <button class="elyte-acc-btn" onclick="toggleElyteAcc(this)">🦴 Phosphate 보충 처방 <span class="eacc-sub">체중연동 mmol·희석·시간</span><span class="eacc-arrow">▾</span></button>
+    <div class="elyte-acc-body">
+      <div class="elyte-acc-pad">
+        <div class="elyte-inputs">
+          <div class="elyte-field"><label>혈청 PO₄</label>
+            <div class="elyte-inp-wrap"><input type="number" id="phos-cur" value="1.5" min="0.3" max="10" step="0.1" inputmode="decimal" oninput="calcPhosRep()"><span>mg/dL</span></div></div>
+        </div>
+        <div class="elyte-note-wt">체중 <b id="phos-wt-disp">60</b> kg 연동 · P 환산 mg/dL÷3.1≈mmol/L</div>
+        <div id="phos-out"></div>
+        <div class="elyte-ref">Na/K-phosphate IV · 말초 ≤7mmol/h · 중증 개별화식(NJM 2018): 0.5×kg×(1.25−P mmol) · 한국 Phosten 20mmolP+20mmolK/vial · Ca×P&gt;55 침전 · 출처: NJM 2018, Medscape, Phosten PI</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<div id="tab-ibw" style="display:none;">
+
+  <div class="beta-banner">
+    <span class="beta-tag">🫁 Beta</span>
+    <span>Vent 모듈(ABGA 연동·참고 고려사항)은 검증을 진행 중입니다. 표시 내용은 참고용이며, setting 결정은 담당 의료진의 판단으로 하십시오.</span>
+  </div>
+
+  <!-- ══ 결과 요약 카드 (입력 위 — 한눈에) ══ -->
+  <div id="vent-summary"></div>
+
+  <!-- ===== 공용 Ventilator 입력 바 (Single Source of Truth) ===== -->
+  <div style="background:linear-gradient(135deg,#eff6ff,#f0fdfa);border:1.5px solid var(--cyan,#06b6d4);border-radius:var(--rl);padding:14px 16px;margin-bottom:16px;box-shadow:var(--sh);">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <span style="font-size:13px;font-weight:800;color:var(--cyan,#06b6d4);">🎛️ 현재 Ventilator Setting</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
+      <label class="vent-lbl">FiO₂<input type="number" id="vs-fio2" value="0.4" min="0.21" max="1" step="0.05" inputmode="decimal" placeholder="소수" oninput="recalcVentAll()"></label>
+      <label class="vent-lbl">PEEP<input type="number" id="vs-peep" value="5" min="0" step="1" inputmode="decimal" placeholder="cmH₂O" oninput="recalcVentAll()"></label>
+      <label class="vent-lbl">Plateau<input type="number" id="vs-plateau" value="" min="0" step="1" inputmode="decimal" placeholder="cmH₂O" oninput="recalcVentAll()"></label>
+      <label class="vent-lbl">TV<input type="number" id="vs-tv" value="450" min="0" step="10" inputmode="decimal" placeholder="mL" oninput="recalcVentAll()"></label>
+      <label class="vent-lbl">RR<input type="number" id="vs-rr" value="14" min="0" step="1" inputmode="decimal" placeholder="/min" oninput="recalcVentAll()"></label>
+    </div>
+  </div>
+
+  <!-- ===== ABGA 분석기 + Vent 제안 (elyte→vent 이동) ===== -->
+  <div style="margin-bottom:16px;">
+  <div class="elyte-acc">
+    <button class="elyte-acc-btn" onclick="toggleElyteAcc(this)">🩸 ABGA 분석기 <span class="eacc-sub">산-염기 단계별 해석</span><span class="eacc-arrow">▾</span></button>
+    <div class="elyte-acc-body">
+  <div class="calc-card" style="margin-top:0;">
+    <div class="calc-title" style="display:none;">ABGA</div>
+
+    <div class="elyte-inputs abga-inputs">
+      <div class="elyte-field">
+        <label>pH</label>
+        <div class="elyte-inp-wrap"><input type="number" id="abg-ph" value="7.30" min="6.5" max="7.9" step="0.01" inputmode="decimal" oninput="calcABGA()"></div>
+      </div>
+      <div class="elyte-field">
+        <label>PaCO₂</label>
+        <div class="elyte-inp-wrap"><input type="number" id="abg-co2" value="30" min="5" max="120" step="1" inputmode="decimal" oninput="calcABGA()"><span>mmHg</span></div>
+      </div>
+      <div class="elyte-field">
+        <label>HCO₃⁻</label>
+        <div class="elyte-inp-wrap"><input type="number" id="abg-hco3" value="14" min="2" max="60" step="1" inputmode="decimal" oninput="calcABGA()"><span class="unit-toggle" id="hco3-unit-toggle" onclick="toggleHco3Unit()" title="HCO₃⁻는 1가 이온이라 mEq/L와 mmol/L 수치가 동일합니다 (표기만 전환)">mEq/L</span></div>
+      </div>
+      <div class="elyte-field">
+        <label>경과</label>
+        <select id="abg-chron" onchange="calcABGA()">
+          <option value="acute">급성</option>
+          <option value="chronic">만성</option>
+        </select>
+      </div>
+    </div>
+    <div class="abga-optional">
+      <div class="abga-opt-label">선택 입력 (AG 분석용)</div>
+      <div class="elyte-inputs">
+        <div class="elyte-field">
+          <label>Na⁺</label>
+          <div class="elyte-inp-wrap"><input type="number" id="abg-na" value="140" min="100" max="180" step="1" inputmode="decimal" oninput="calcABGA()"><span>mEq/L</span></div>
+        </div>
+        <div class="elyte-field">
+          <label>Cl⁻</label>
+          <div class="elyte-inp-wrap"><input type="number" id="abg-cl" value="100" min="60" max="140" step="1" inputmode="decimal" oninput="calcABGA()"><span>mEq/L</span></div>
+        </div>
+        <div class="elyte-field">
+          <label>Albumin</label>
+          <div class="elyte-inp-wrap"><input type="number" id="abg-alb" value="4.0" min="1" max="6" step="0.1" inputmode="decimal" oninput="calcABGA()"><span>g/dL</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1차 판정 -->
+    <div id="abg-primary" class="abga-primary"></div>
+    <!-- 보상 -->
+    <div id="abg-comp" class="abga-block"></div>
+    <!-- AG -->
+    <div id="abg-ag" class="abga-block"></div>
+    <!-- 종합 -->
+    <div id="abg-summary" class="abga-summary"></div>
+
+    <!-- ABGA → Ventilator 조정 제안 -->
+    <details class="vent-acc" style="margin-bottom:12px;">
+      <summary>🫁 ABGA 기반 Ventilator 참고 고려사항 <span class="vent-badge-b">참고</span></summary>
+      <div class="vent-acc-body">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5;">위 ABGA(pH·PaCO₂·HCO₃)와 <b>상단 🎛️ Ventilator Setting</b>을 종합해 <b>가이드라인상 고려사항</b>을 표시합니다. setting을 바꾸면 즉시 갱신됩니다. 기계가 실시간 계산하는 항목(컴플라이언스·파형)은 다루지 않습니다.</div>
+        <div id="vs-out" style="margin-top:10px;"></div>
+      </div>
+    </details>
+
+    <div class="elyte-ref">
+      <b>Winter's:</b> 예상 PaCO₂ = 1.5×HCO₃ + 8±2 (대사성 산증) · <b>AG</b> = Na − (Cl + HCO₃), 정상 12±2, 알부민 보정 +2.5×(4.0−Alb)<br>
+      <b>Delta ratio</b> = ΔAG/ΔHCO₃: 1–2 단순 AGMA · &lt;1 동반 non-AG 산증 · &gt;2 동반 대사성 알칼리증 · 출처: Harrison's, LITFL, Deranged Physiology
+    </div>
+  </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- IBW 계산 (좌) + 실제체중 vs IBW (우) 좌우 배치 -->
+  <div class="ibw-layout" style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-bottom:14px;">
+
+    <!-- 좌: IBW 입력 + 결과 -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:12px 14px;box-shadow:var(--sh);min-width:0;">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">이상체중 계산 (Devine)</div>
+      <!-- 키 라벨 + 성별 버튼 한 줄 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <span class="f-label" style="margin:0;white-space:nowrap;">📏 키·성별</span>
+        <div style="display:flex;gap:4px;">
+          <button class="ftab active" type="button" id="ibw-male" onclick="setSex('male')" style="color:var(--accent);border-color:var(--accent);padding:3px 11px;font-size:12px;">남</button>
+          <button class="ftab" type="button" id="ibw-female" onclick="setSex('female')" style="padding:3px 11px;font-size:12px;">여</button>
+        </div>
+      </div>
+      <!-- 슬라이더 -->
+      <input type="range" id="ibw-height-sl" min="140" max="200" step="1" value="170"
+        style="accent-color:var(--accent);width:100%;margin:2px 0 8px;"
+        oninput="syncInput('ibw-height-sl','ibw-height',cIBW)">
+      <!-- 슬라이더 하단: 키(좌) · IBW(우) 나란히 -->
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <div class="f-label" style="margin:0;">키</div>
+          <div class="inp-wrap" style="padding:2px 4px;">
+            <input type="number" id="ibw-height" value="170" min="100" max="220" step="1"
+              inputmode="decimal" oninput="cIBW()"
+              style="font-size:19px;font-weight:700;width:58px;padding:2px 2px;text-align:right;background:none;border:none;outline:none;font-family:var(--mono);color:var(--text);">
+            <span class="u-label">cm</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">
+          <div class="f-label" style="margin:0;">이상체중</div>
+          <div style="display:flex;align-items:baseline;gap:3px;">
+            <span id="ibw-result" style="font-family:var(--mono);font-size:27px;font-weight:800;color:var(--accent);line-height:1;letter-spacing:-1px;">—</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:600;">kg</span>
+          </div>
+        </div>
+      </div>
+      <div id="ibw-formula" style="font-size:10px;color:var(--muted);margin-top:6px;"></div>
+    </div>
+
+    <!-- 우: 실제체중 vs IBW -->
+    <div id="ibw-compare-card" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;min-width:0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+        <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;">실제체중 vs IBW</span>
+        <span id="ibw-compare-badge" style="flex-shrink:0;"></span>
+      </div>
+      <div id="ibw-compare" style="font-size:12px;line-height:1.6;"></div>
+    </div>
+
+  </div>
+
+  <!-- Tidal Volume 테이블 -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px 20px;margin-bottom:14px;box-shadow:var(--sh);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:nowrap;">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;">
+        폐보호 환기 · TV
+      </div>
+      <div id="tv-basis-row" style="display:flex;gap:5px;flex-shrink:0;">
+        <button class="ftab active" type="button" id="tv-ibw-btn"
+          onclick="setTVBasis('ibw')"
+          style="color:var(--accent);border-color:var(--accent);padding:5px 9px;font-size:11px;white-space:nowrap;">IBW</button>
+        <button class="ftab" type="button" id="tv-tbw-btn"
+          onclick="setTVBasis('tbw')" style="padding:5px 9px;font-size:11px;white-space:nowrap;">실제체중</button>
+      </div>
+    </div>
+
+    <div id="tv-current-eval" style="margin-bottom:10px;"></div>
+
+    <div id="tv-table" class="vent-tbl-wrap" style="overflow-x:auto;border-radius:8px;border:1px solid var(--border);">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="background:var(--surface2);">
+            <th style="padding:10px 14px;text-align:left;font-weight:700;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;">mL/kg</th>
+            <th style="padding:10px 14px;text-align:center;font-weight:700;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">일회호흡량</th>
+            <th style="padding:10px 14px;text-align:center;font-weight:700;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">MV·RR12</th>
+            <th style="padding:10px 14px;text-align:center;font-weight:700;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">MV·RR14</th>
+            <th style="padding:10px 14px;text-align:right;font-weight:700;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">적응증</th>
+          </tr>
+        </thead>
+        <tbody id="tv-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="tv-note" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+
+    <!-- Plateau / Driving pressure -->
+    <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--border2);">
+      <div style="font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:6px;">Plateau · Driving Pressure <span style="font-size:10.5px;font-weight:400;color:var(--muted);">상단 🎛️ Plateau·PEEP 입력 연동</span></div>
+      <div id="vent-dp-out"></div>
+    </div>
+  </div>
+
+  <!-- ARDS 참고 -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px 20px;box-shadow:var(--sh);">
+    <details class="vent-card-acc" style="box-shadow:none;margin-top:0;border:none;">
+    <summary style="padding:0 0 10px;">ARDS 중증도별 환기 전략 (ARDSnet)<span class="vca-hint">중증도별 TV·Plateau·PEEP 목표 ▾</span></summary>
+    <div class="vent-tbl-wrap" style="overflow-x:auto;border-radius:8px;border:1px solid var(--border);">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="background:var(--surface2);">
+            <th style="padding:8px 12px;text-align:left;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">중증도</th>
+            <th style="padding:8px 12px;text-align:center;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">P/F ratio</th>
+            <th style="padding:8px 12px;text-align:center;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">TV 목표</th>
+            <th style="padding:8px 12px;text-align:center;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">Plateau P</th>
+            <th style="padding:8px 12px;text-align:right;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">PEEP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px 12px;"><span style="background:#fff7ed;color:var(--orange);border:1px solid var(--orange-bg);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;">경증</span></td>
+            <td style="padding:8px 12px;text-align:center;font-family:var(--mono);">200–300</td>
+            <td style="padding:8px 12px;text-align:center;font-family:var(--mono);font-weight:700;color:var(--accent);">6–8 mL/kg</td>
+            <td style="padding:8px 12px;text-align:center;">≤ 30 cmH₂O</td>
+            <td style="padding:8px 12px;text-align:right;font-family:var(--mono);">5–10</td>
+          </tr>
+          <tr style="background:var(--surface2);">
+            <td style="padding:8px 12px;"><span style="background:#fff7ed;color:var(--orange);border:1px solid var(--orange-bg);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;">중등도</span></td>
+            <td style="padding:8px 12px;text-align:center;font-family:var(--mono);">100–200</td>
+            <td style="padding:8px 12px;text-align:center;font-family:var(--mono);font-weight:700;color:var(--orange);">4–6 mL/kg</td>
+            <td style="padding:8px 12px;text-align:center;">≤ 30 cmH₂O</td>
+            <td style="padding:8px 12px;text-align:right;font-family:var(--mono);">10–15</td>
+          </tr>
+          <tr style="background:var(--red-lt);">
+            <td style="padding:8px 12px;"><span style="background:var(--red-bg);color:var(--red);border:1px solid var(--red-bg);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;">중증</span></td>
+            <td style="padding:8px 12px;text-align:center;font-family:var(--mono);">&lt; 100</td>
+            <td style="padding:8px 12px;text-align:center;font-family:var(--mono);font-weight:700;color:var(--red);">4–6 mL/kg</td>
+            <td style="padding:8px 12px;text-align:center;">≤ 30 cmH₂O</td>
+            <td style="padding:8px 12px;text-align:right;font-family:var(--mono);">≥ 15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ban ban-info" style="margin-top:10px;"><span class="ban-icon">💡</span><span><b>ARDSnet 원칙:</b> TV는 반드시 <b>IBW 기준</b>. 실제체중 기준 시 과환기로 ventilator-induced lung injury(VILI) 위험.</span></div>
+    </details>
+
+    <!-- FiO₂–PEEP ladder (ARDSnet) -->
+    <details class="vent-card-acc">
+      <summary>FiO₂–PEEP 조합표 (ARDSnet)<span class="vca-hint">상단 FiO₂ 기준 권장 PEEP 표시 ▾</span></summary>
+      <div class="vca-body">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5;">PEEP은 단일값이 아니라 FiO₂와의 <b>조합표</b>. 동일 FiO₂에 두 전략(lower / higher PEEP) 존재 — 환자별 선택. <b>상단 🎛️ FiO₂</b>에 따라 해당 구간을 강조합니다.</div>
+      <div id="peep-ladder-rec" style="margin-bottom:12px;"></div>
+      <div class="vent-tbl-wrap" style="overflow-x:auto;border-radius:8px;border:1px solid var(--border);">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;" id="peep-ladder-tbl">
+          <thead>
+            <tr style="background:var(--surface2);">
+              <th style="padding:8px 12px;text-align:left;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">FiO₂</th>
+              <th style="padding:8px 12px;text-align:center;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">Lower PEEP<br><span style="font-weight:400;text-transform:none;">(↑FiO₂ 허용)</span></th>
+              <th style="padding:8px 12px;text-align:center;border-bottom:1.5px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">Higher PEEP<br><span style="font-weight:400;text-transform:none;">(↓FiO₂ 목표)</span></th>
+            </tr>
+          </thead>
+          <tbody id="peep-ladder-tbody"></tbody>
+        </table>
+      </div>
+      <div class="ban ban-caution" style="margin-top:10px;"><span class="ban-icon">⚠️</span><span>조합표는 <b>출발점 가이드</b>. 실제 PEEP은 컴플라이언스·혈역학·recruitability에 따라 적정화. higher-PEEP 전략은 중등도~중증 ARDS에서 고려.</span></div>
+      <div style="font-size:10.5px;color:var(--muted2);margin-top:8px;">출처: ARDSnet ARMA(NEJM 2000) · ALVEOLI(NEJM 2004)</div>
+      </div>
+    </details>
+
+    <!-- ══════ Vent §2~§4 (weaning 보조) — 폐보호 TV 아래 가산 ══════ -->
+    <div style="margin-top:18px;padding-top:16px;border-top:2px dashed var(--border2);">
+      <div style="font-size:15px;font-weight:800;color:var(--cyan);margin-bottom:4px;">🫁 Weaning / 발관 보조</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">weaning은 이어지는 과정이라 단계를 따로 판정하거나 저장하지 않습니다. 발관 성공을 혼자 예측하는 지표는 없으므로, 아래 값들은 <b>함께 보는 참고</b>로 두고 최종 판단은 의료진이 합니다.</div>
+    </div>
+
+    <!-- §2 SBT readiness -->
+    <details class="vent-acc">
+      <summary>✅ SBT Readiness 체크리스트 <span class="vent-badge">충족도</span></summary>
+      <div class="vent-acc-body">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">8개 객관 항목 충족도를 즉석 표시. <b>모두 충족 시 "SBT 고려 가능(참고)"</b>까지만 — 발관·SBT 지시는 하지 않습니다.</div>
+        <div id="vent-sbt-list"></div>
+        <div id="vent-sbt-out" style="margin-top:10px;"></div>
+      </div>
+    </details>
+
+    <!-- §3 extubation 예측지표 -->
+    <details class="vent-acc">
+      <summary>📈 Extubation 예측 지표 (RSBI · NIF · cuff leak) <span class="vent-badge-b">근거 B</span></summary>
+      <div class="vent-acc-body">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">각 지표의 기준값과 <b>한계(혼자서는 부정확)</b>를 함께 적었습니다. 점수로 합산하지 않고 충족한 지표 수만 보여줍니다.</div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--cyan);margin:4px 0 6px;">RSBI (Rapid Shallow Breathing Index)</div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:6px;">
+          <label class="vent-lbl">RR<input type="number" id="vent-rr" value="25" min="0" step="1" inputmode="decimal" oninput="calcVentPredict()" placeholder="/min"></label>
+          <label class="vent-lbl">TV<input type="number" id="vent-tvl" value="0.4" min="0" step="0.05" inputmode="decimal" oninput="calcVentPredict()" placeholder="L"></label>
+        </div>
+        <div id="vent-rsbi-out"></div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--cyan);margin:14px 0 6px;">Cuff Leak (후두부종 예측)</div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:6px;">
+          <label class="vent-lbl">흡기 TV<input type="number" id="vent-insp" value="500" min="0" step="10" inputmode="decimal" oninput="calcVentPredict()" placeholder="mL"></label>
+          <label class="vent-lbl">호기 TV<input type="number" id="vent-exp" value="420" min="0" step="10" inputmode="decimal" oninput="calcVentPredict()" placeholder="mL deflate"></label>
+        </div>
+        <div id="vent-cuff-out"></div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--cyan);margin:14px 0 6px;">NIF / P/F (보조 입력)</div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:6px;">
+          <label class="vent-lbl">NIF/MIP<input type="number" id="vent-nif" value="-28" max="0" step="1" inputmode="decimal" oninput="calcVentPredict()" placeholder="cmH₂O 음수"></label>
+          <label class="vent-lbl">PaO₂/FiO₂<input type="number" id="vent-pf" value="200" min="0" step="10" inputmode="decimal" oninput="calcVentPredict()" placeholder="mmHg"></label>
+        </div>
+
+        <div id="vent-extub-out" style="margin-top:10px;"></div>
+
+        <div class="ban ban-caution" style="margin-top:10px;"><span class="ban-icon">⚠️</span><span><b>한계:</b> RSBI 특이도 ~64%로, cuff leak·NIF 모두 하나만으로는 부족합니다. 발관 성공을 보장하는 단일 기준은 없으니 여러 지표를 함께 봅니다. NIF는 cuff leak이 같이 있을 때 &lt;−30이면 성공률이 올라갑니다.</span></div>
+      </div>
+    </details>
+
+    <!-- §4 SBT 진행/실패 기준 -->
+    <details class="vent-acc">
+      <summary>⏱️ SBT 진행 / 실패 기준 (참고)</summary>
+      <div class="vent-acc-body">
+        <div class="ban ban-info"><span class="ban-icon">⏱️</span><span><b>SBT 30분(최대 120분)</b> 동안 아래 실패기준이 없으면 통과. 대부분 실패는 ~20분 내 발현.</span></div>
+        <div style="font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:700;">실패 기준 (하나라도 지속 시 중단):</div>
+        <ul style="font-size:13px;color:var(--ink,#1a2230);line-height:1.8;margin:0;padding-left:20px;">
+          <li>RR &gt;35/min (5분 이상)</li>
+          <li>SpO₂ &lt;88–90% (5분 이상)</li>
+          <li>HR &gt;140 또는 20%↑ 지속</li>
+          <li>SBP &gt;180 또는 &lt;90</li>
+          <li>호흡곤란·발한·불안·흉부역설호흡</li>
+        </ul>
+        <div class="ban ban-info" style="margin-top:10px;"><span class="ban-icon">🔗</span><span><b>SAT+SBT coordinated:</b> 진정 중단(SAT)과 SBT를 짝지어 시행하면 인공호흡 기간 단축(ABCDEF 번들). </span></div>
+      </div>
+    </details>
+
+    <div style="font-size:11px;color:var(--muted2);margin-top:14px;padding:10px;background:var(--surface2);border-radius:8px;line-height:1.6;">
+      📚 <b>출처:</b> ARDSnet(폐보호 TV) · Yang-Tobin NEJM 1991(RSBI) · De Bast ICM 2002 / Pluijms 2015(cuff leak) · COBRE-US 2023(다지표 통합·단독 한계) · Boles ERJ 2007(weaning 컨센서스) · PADIS/ABCDEF bundle.
+    </div>
+
+    <!-- ══════ Vent v0.2 §5~§7 (KSCCM 2024 정밀화) ══════ -->
+
+    <!-- §5 Diaphragm US -->
+    <details class="vent-acc">
+      <summary>🔬 Diaphragm US — DTF · DE <span class="vent-badge-b">보조</span></summary>
+      <div class="vent-acc-body">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">횡격막 초음파. DTF가 DE보다 특이도 우수(특히 심질환 동반). <b>보조 지표 — 이 값만으로 발관을 정하지 말고 RSBI 등과 함께 봅니다.</b></div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--cyan);margin:4px 0 6px;">DTF (Thickening Fraction)</div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:6px;">
+          <label class="vent-lbl">Tdi 흡기말<input type="number" id="v2-tdi-insp" value="0.28" min="0" step="0.01" inputmode="decimal" oninput="calcVentDUS()" placeholder="cm"></label>
+          <label class="vent-lbl">Tdi 호기말<input type="number" id="v2-tdi-exp" value="0.20" min="0" step="0.01" inputmode="decimal" oninput="calcVentDUS()" placeholder="cm"></label>
+        </div>
+        <div id="v2-dtf-out"></div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--cyan);margin:14px 0 6px;">DE (Excursion, M-mode 우횡격막)</div>
+        <label class="vent-lbl" style="margin-bottom:6px;">횡격막 이동거리 (cm, tidal)<input type="number" id="v2-de" value="1.5" min="0" step="0.1" inputmode="decimal" oninput="calcVentDUS()"></label>
+        <div id="v2-de-out"></div>
+
+        <div class="ban ban-caution" style="margin-top:10px;"><span class="ban-icon">⚠️</span><span><b>한계:</b> DTF ≥30–36%(AUC 0.84), DE >1.1–1.4cm(AUC 0.86). 연구 간 이질성 큼(I²&gt;60%), 측정자 숙련 필요. DTF&lt;20% 또는 DE&lt;1.0cm는 횡격막 기능장애(DD) 의심.</span></div>
+      </div>
+    </details>
+
+    <!-- §6 Post-extubation 산소요법 -->
+    <details class="vent-acc">
+      <summary>💨 Post-extubation 산소요법 + ROX <span class="vent-badge-ks">KSCCM B</span></summary>
+      <div class="vent-acc-body">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">계획발관 후 산소 전략 (KSCCM 2024 KQ8). 권고는 모두 <b>조건부</b> — 환자 특성에 따라 선택.</div>
+
+        <div id="v2-po2-cards"></div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--cyan);margin:14px 0 6px;">ROX Index (HFNC 실패 예측)</div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:6px;">
+          <label class="vent-lbl">SpO₂<input type="number" id="v2-spo2" value="95" min="0" max="100" step="1" inputmode="decimal" oninput="calcVentROX()" placeholder="%"></label>
+          <label class="vent-lbl">FiO₂<input type="number" id="v2-fio2" value="0.4" min="0.21" max="1" step="0.05" inputmode="decimal" oninput="calcVentROX()" placeholder="소수"></label>
+          <label class="vent-lbl">RR<input type="number" id="v2-rox-rr" value="24" min="0" step="1" inputmode="decimal" oninput="calcVentROX()" placeholder="/min"></label>
+        </div>
+        <div id="v2-rox-out"></div>
+
+        <div class="ban ban-info" style="margin-top:10px;"><span class="ban-icon">💡</span><span><b>고위험군 예방적용:</b> 만성호흡부전·SBT후 고탄산혈증(PaCO₂&gt;45)·첫SBT실패·COPD/기관지확장증/결핵후유증·흉벽기형 → HFNC 또는 NIV 예방 고려. <b>고탄산혈증·COPD악화·심인성폐부종은 NIV 유리.</b></span></div>
+      </div>
+    </details>
+
+    <!-- §7 발관실패 위험인자 + CLT -->
+    <details class="vent-acc">
+      <summary>⚠️ 발관실패 위험인자 + CLT <span class="vent-badge-b">위험평가</span></summary>
+      <div class="vent-acc-body">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">계획발관 후 재삽관 10–20%. 위험인자 ≥2개면 고위험 — CLT·스테로이드·HFNC/NIV 예방 고려.</div>
+        <div id="v2-risk-list"></div>
+        <div id="v2-risk-out" style="margin-top:10px;"></div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--cyan);margin:14px 0 6px;">Cuff Leak Test (이중 cutoff)</div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:6px;">
+          <label class="vent-lbl">흡기 TV<input type="number" id="v2-clt-insp" value="500" min="0" step="10" inputmode="decimal" oninput="calcVentCLT()" placeholder="mL"></label>
+          <label class="vent-lbl">호기 TV<input type="number" id="v2-clt-exp" value="470" min="0" step="10" inputmode="decimal" oninput="calcVentCLT()" placeholder="mL deflate"></label>
+        </div>
+        <div id="v2-clt-out"></div>
+
+        <div class="ban ban-info" style="margin-top:10px;"><span class="ban-icon">📋</span><span><b>[가이드 KSCCM]</b> CLT 실패 + 고위험 → 발관 ≥4h 전 스테로이드 고려(KQ4, 권고B·중등도). MPD 40mg q6h×24h 또는 dexamethasone 5mg q6h×24h. PES 발생률 6–37%.</span></div>
+      </div>
+    </details>
+
+    <div style="font-size:11px;color:var(--muted2);margin-top:14px;padding:10px;background:var(--surface2);border-radius:8px;line-height:1.6;">
+      📚 <b>v0.2 출처:</b> KSCCM 「기계환기 이탈」 2024 (Acute Crit Care 39(1):1-23) · ATS/ACCP Liberation 2017 · Marques diaphragm US 2024 · Roca ROX 2019 · Lim 2006(한국 CLT). 전체 링크 앱 하단 footer.
+    </div>
+
+</div></div>
+
+<div id="tab-crrt" style="display:none;">
+
+  <div class="beta-banner">
+    <span class="beta-tag">⚗ Beta</span>
+    <span>CRRT 모듈은 검증을 진행 중입니다. 계산·표시 값은 참고용이며, 처방 결정은 담당 의료진의 판단으로 하십시오.</span>
+  </div>
+
+  <div style="font-size:12px;color:var(--muted);margin-bottom:14px;padding:10px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
+    💧 <b>CRRT 조정 참고</b> · 아래 수치는 함께 보는 참고값이며, 처방은 의료진이 정합니다.<br>
+    <span style="color:var(--cyan);font-weight:700;">[가이드]</span> KSN CKRT 2025·KDIGO &nbsp; <span style="color:var(--orange);font-weight:700;">[국내 일반]</span> 국내 ICU 프로토콜 — 상충 시 둘 다 표시.
+  </div>
+
+  <!-- ══ 결과 요약 카드 (입력 위 — 한눈에) ══ -->
+  <div id="crrt-summary"></div>
+
+  <!-- ══ §1 처방 핵심: 용량 + FF + delivered (펼침) ══ -->
+  <div class="crrt-sec" style="background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:16px;margin-bottom:14px;">
+    <div style="font-size:15px;font-weight:800;color:var(--teal);margin-bottom:4px;">📊 처방 핵심 — 용량 · Filtration Fraction · 전달률</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">CVVHDF 4요소 입력 → effluent dose·FF·delivered 동시 산출</div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:12px;">
+      <label class="crrt-lbl">전치환 pre-PBP (mL/h)<input type="number" id="crrt-pre"  value="1000" min="0" step="50" inputmode="decimal" oninput="calcCRRT()"></label>
+      <label class="crrt-lbl">후치환 post (mL/h)<input type="number" id="crrt-post"  value="500"  min="0" step="50" inputmode="decimal" oninput="calcCRRT()"></label>
+      <label class="crrt-lbl">투석액 dialysate (mL/h)<input type="number" id="crrt-dial" value="1000" min="0" step="50" inputmode="decimal" oninput="calcCRRT()"></label>
+      <label class="crrt-lbl">net UF 환자제거 (mL/h)<input type="number" id="crrt-uf"   value="0"    min="0" step="10" inputmode="decimal" oninput="calcCRRT()"></label>
+      <label class="crrt-lbl">혈류 BFR (mL/min)<input type="number" id="crrt-bfr"  value="130"  min="0" step="10" inputmode="decimal" oninput="calcCRRT()"></label>
+      <label class="crrt-lbl">Hct (0–1)<input type="number" id="crrt-hct"  value="0.30" min="0" max="0.99" step="0.01" inputmode="decimal" oninput="calcCRRT()"></label>
+      <label class="crrt-lbl">체중 (kg) <span style="font-weight:400;color:var(--muted2);font-size:9.5px;">상단 환자 연동·조정가능</span><input type="number" id="crrt-wt"   value="70"   min="20" step="1" inputmode="decimal" oninput="calcCRRT()"></label>
+      <label class="crrt-lbl">실제 effluent (mL/h, 선택)<input type="number" id="crrt-actual" value="" min="0" step="50" inputmode="decimal" oninput="calcCRRT()" placeholder="delivered 비 계산용"></label>
+    </div>
+
+    <div id="crrt-dose-out"></div>
+  </div>
+
+  <!-- ══ §2 칼륨·인산·pH → premix 백 통합 선택 (접힘) ══ -->
+  <details class="crrt-acc">
+    <summary>🧂 전해질·산염기 → premix 백 선택 <span class="crrt-badge-prac">국내 일반</span></summary>
+    <div class="crrt-acc-body">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">CRRT는 전해질을 양방향으로 흔든다 — 저K(최대 24%)·저인(27–78%). <b>산증 교정도 IV 드립이 아니라 백의 HCO₃ 농도로</b> 한다. K·P·pH 입력 → 통합 백 추천(참고용).</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:10px;">
+        <label class="crrt-lbl">혈청 K (mmol/L)<input type="number" id="crrt-k" value="4.2" min="0" step="0.1" inputmode="decimal" oninput="calcCRRTbag()"></label>
+        <label class="crrt-lbl">혈청 P (mg/dL)<input type="number" id="crrt-p" value="3.0" min="0" step="0.1" inputmode="decimal" oninput="calcCRRTbag()"></label>
+        <label class="crrt-lbl">동맥혈 pH (선택)<input type="number" id="crrt-ph" value="" min="6.8" max="7.8" step="0.01" inputmode="decimal" oninput="calcCRRTbag()" placeholder="예: 7.20"></label>
+      </div>
+      <div id="crrt-bag-out"></div>
+
+      <details class="crrt-acc" style="margin-top:10px;">
+        <summary>📖 용액 가이드 — 종류·조성·적응증 한눈에</summary>
+        <div class="crrt-acc-body">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5;">프리믹스백은 K(칼륨)·P(인) 두 축으로 고른다. CRRT가 K·P를 계속 빼내므로 <b>유지가 목표면 K 높은 백</b>, <b>인 떨어지면 P 함유백</b>이 흔하다. 브랜드(MultiBic/Prismasol)는 조성 같으면 임상적으로 동일 — 병원 공급계약 차이.</div>
+          <div id="crrt-bag-guide"></div>
+        </div>
+      </details>
+      <div class="ban ban-info" style="margin-top:10px;"><span class="ban-icon">📋</span><span><b>[가이드 KSN 2025]</b> 고인산혈증 없으면 인 함유 투석액으로 저인산 예방 고려 (조건부 권고, 근거수준 매우 낮음). <b>[KDIGO]</b> buffer는 bicarbonate 우선 — 국내 상용백(Prismasol·Hemosol·Phoxilium)은 모두 bicarbonate계라 자동 충족.</span></div>
+      <div class="ban ban-caution" style="margin-top:8px;"><span class="ban-icon">⚠️</span><span><b>IV NaHCO₃ 드립은 예외:</b> pH &lt;7.15·HCO₃ &lt;10 생명위협 산증에서 <b>CRRT 시작과 동시에 일시적으로만</b> 병용. 일상적 교정 도구 아님(수액 과부하).</span></div>
+      <div class="ban ban-caution" style="margin-top:8px;"><span class="ban-icon">📜</span><span><b>[구세대 참조]</b> 무K액(Hemosol B0)에 KCl mix: K&gt;5.0 mix 안 함 · 3.5&lt;K≤5.0 IK40 0.5A · K&lt;3.5 IK40 1A. 현재 premix 백 전환 추세. 수동 mix는 농도오류·오염 위험.</span></div>
+    </div>
+  </details>
+
+  <!-- ══ §3 마그네슘·칼슘 (접힘) ══ -->
+  <details class="crrt-acc">
+    <summary>🧪 마그네슘 · 칼슘 (비-RCA)</summary>
+    <div class="crrt-acc-body">
+      <div class="ban ban-info"><span class="ban-icon">💡</span><span><b>Mg:</b> 상용액 1–1.5 mEq/L(0.5–0.75 mmol/L). Phoxilium은 Mg보충 필요↓. RCA 시 citrate가 Mg도 chelate→소실↑. Ca-free 챔버 단독(고Ca 전략) 시 Mg 동시 소실 — Ca·Mg 동시 감시.</span></div>
+      <div class="ban ban-info" style="margin-top:8px;"><span class="ban-icon">💡</span><span><b>Ca(비-RCA):</b> 투석액 Ca ~3 mEq/L로 중립~경度 양균형. systemic iCa ≥1.4 mmol/L 시 Ca-free 챔버 단독(Mg 동시 소실 주의). RCA는 §4 별도 회로.</span></div>
+    </div>
+  </details>
+
+  <!-- ══ §4 항응고 nafamostat / RCA (접힘) ══ -->
+  <details class="crrt-acc">
+    <summary>🩸 항응고 — nafamostat(국내 표준) · RCA <span class="crrt-badge-guide">가이드</span></summary>
+    <div class="crrt-acc-body">
+      <div style="font-size:13px;font-weight:800;color:var(--teal);margin:4px 0 6px;">nafamostat (국내 사실상 표준) — futhan</div>
+      <div class="ban ban-info"><span class="ban-icon">💉</span><span>단반감기(~8분) serine protease 억제제 → 체외순환 국한 효과. 출혈 위험군에서 표준.</span></div>
+
+      <div style="background:var(--teal-lt,#ccfbf1);border:1.5px solid var(--teal);border-radius:10px;padding:12px;margin-top:8px;">
+        <div style="font-size:12px;font-weight:800;color:var(--teal);margin-bottom:6px;">📋 혼합 예시 &amp; 용량</div>
+        <div style="font-size:13px;color:var(--ink,#1a2230);line-height:1.7;">
+          <b>① Priming:</b> nafamostat <b>2 vial(100mg)</b>을 5%DW 2mL에 녹여 → <b>NS 1000mL</b>에 mix, 회로 priming<br>
+          <b>② 주입액:</b> nafamostat <b>50mg(1V)</b>을 5%DW로 희석 (관행: 50mg/50mL = <b>1 mg/mL</b>, 또는 200mg/50mL=4mg/mL)<br>
+          <b>③ 시작:</b> <b>20 mg/h</b> pre-filter 지속주입 (범위 10–30, 초기 50까지)<br>
+          <b>④ 유지:</b> post-filter <b>ACT 150–250s</b> 또는 <b>aPTT 50–70s</b> 목표로 적정 (aPTT가 ACT보다 상관성↑)<br>
+          <b>⑤ 조정:</b> 응고 시 5 mg/h씩 증량 / 출혈·aPTT 과연장 시 감량<br>
+          <b>⑥ bolus(선택):</b> 1 mg/kg 후 1 mg/kg/h 유지 (일부 프로토콜)
+        </div>
+      </div>
+      <div class="ban ban-caution" style="margin-top:8px;"><span class="ban-icon">⚠️</span><span><b>고K혈증</b>(aldosterone 억제·Na-K ATPase 저하, 20mg/h에서 수시간 내 발생 보고)·과민반응(anaphylaxis)·무과립구증. K 추세 감시. 출혈위험은 heparin보다 낮음.</span></div>
+      <details style="margin-top:8px;"><summary style="font-size:12px;color:var(--muted);cursor:pointer;padding:6px 0;">옛 프로토콜 ugtt 환산 참조 (출처 불명확)</summary>
+        <div style="font-size:12px;color:var(--muted);padding:6px 10px;background:var(--surface2);border-radius:8px;line-height:1.6;">INAFA50 200mg(4V)+5%DW 50mL = 4 mg/mL. 초기 1h <b>5 ugtt ≈ 20 mg/h</b> → 이후 <b>2.5 ugtt ≈ 10 mg/h</b>. 12h내 응고 시 0.5 ugtt 증량. [60gtt/mL 환산] — 현행 표준(5–30 mg/h) 범위 내.</div>
+      </details>
+
+      <div style="font-size:13px;font-weight:800;color:var(--teal);margin:14px 0 6px;">heparin (UFH) — nafamostat·citrate 미사용 시</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="font-size:13px;color:var(--ink,#1a2230);line-height:1.7;">
+          <b>① Priming:</b> heparin <b>5,000–10,000 IU</b>를 NS 1L에 mix, 회로 priming<br>
+          <b>② Bolus:</b> <b>1,000–5,000 IU</b> (또는 체중기반 15–30 IU/kg, max 5,000)<br>
+          <b>③ 주입액:</b> heparin 25,000 IU + NS 50mL = <b>500 IU/mL</b> (희석형 2,000IU/1L=2IU/mL도 사용)<br>
+          <b>④ 유지:</b> <b>5–10 IU/kg/h</b> (≈400–700 IU/h) pre-filter 지속주입<br>
+          <b>⑤ 목표:</b> circuit aPTT <b>1.5–2.0배(45–60s)</b> 또는 anti-Xa 0.3–0.6, <b>6h마다</b> 측정·적정<br>
+          <b>⑥ 역전:</b> protamine (heparin 100IU당 1mg)
+        </div>
+      </div>
+      <div class="ban ban-caution" style="margin-top:8px;"><span class="ban-icon">🚫</span><span><b>heparin 금기:</b> 활동성 출혈·HIT(헤파린유발 혈소판감소증)·혈소판 &lt;50k·심한 응고장애(INR&gt;1.8). 이 경우 nafamostat 또는 RCA. 반감기 90분(신부전 시 3h까지 연장).</span></div>
+
+      <div style="font-size:13px;font-weight:800;color:var(--teal);margin:14px 0 6px;">RCA (국소 구연산) — post/systemic iCa 분리 감시</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;margin-bottom:8px;">
+        <label class="crrt-lbl">post-filter iCa (mmol/L)<input type="number" id="crrt-postica" value="0.30" min="0" step="0.01" inputmode="decimal" oninput="calcCRRTrca()"></label>
+        <label class="crrt-lbl">systemic iCa (mmol/L)<input type="number" id="crrt-sysica" value="1.10" min="0" step="0.01" inputmode="decimal" oninput="calcCRRTrca()"></label>
+        <label class="crrt-lbl">total Ca (mg/dL)<input type="number" id="crrt-totalca" value="9.6" min="0" step="0.1" inputmode="decimal" oninput="calcCRRTrca()"></label>
+      </div>
+      <div id="crrt-rca-out"></div>
+      <div class="ban ban-info" style="margin-top:8px;"><span class="ban-icon">🎯</span><span><b>타깃:</b> post-filter iCa <b>0.25–0.35</b>(필터 효율) · systemic iCa <b>1.0–1.2</b>(환자 안전). total/iCa <b>≥2.5 = citrate 축적</b>(간대사 한계 — 간부전·젖산산증 위험). ratio&gt;2.4: citrate 20분 중단 후 0.5 mmol/L 감량 재시작 또는 투석액 증량. 6시간마다 감시.</span></div>
+      <div class="ban ban-caution" style="margin-top:8px;"><span class="ban-icon">⚗️</span><span><b>citrate 알칼리증:</b> RCA 시 citrate→bicarbonate 대사로 대사알칼리증 가능(pH&gt;7.5 = net overload 의심). citrate 감량 또는 <b>Phoxilium(HCO₃30)→Biphozyl(HCO₃22) 전환</b>으로 HCO₃ 부하↓·BE 교정.</span></div>
+    </div>
+  </details>
+
+  <div style="font-size:11px;color:var(--muted2);margin-top:14px;padding:10px;background:var(--surface2);border-radius:8px;line-height:1.6;">
+    📚 <b>출처:</b> KSN CKRT 2025 지침 · KDIGO AKI 2012 · UAB CRRT Academy 2018(FF) · PLoS One 2020(백 매트릭스) · EBP 2022 · Frontiers Med 2022 · Konkuk RCT 2019 · BMC Nephrol 2024(nafamostat) · Biphozyl 2021. 전체 링크는 앱 하단 footer 참조.
+  </div>
+
+</div>
+
+
+<div id="tab-emg">
+
+  <div style="font-size:12px;color:var(--muted);margin-bottom:14px;padding:10px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
+    응급상황 신속 참조 용량입니다. 주치의 판단과 원내 프로토콜과 함께 확인해 사용합니다.<br>
+    <span style="color:var(--muted2);">Reference: Resuscitation Council UK · ALS guidelines · SSC 2021</span>
+  </div>
+
+  <details class="emg-section" open><summary class="emg-sec-hdr" style="background:#dc2626;">🫀 CARDIAC ARREST<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Epinephrine <span class="emg-route">IV</span></span><span class="emg-sub">3–5분마다 반복</span></div><span class="emg-dose">1 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Amiodarone <span class="emg-route">IV</span></span><span class="emg-sub">3번째 shock 후. 5번째 후 150mg 추가</span></div><span class="emg-dose">300 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">MgSO₄ <span class="emg-route">IV</span></span><span class="emg-sub">Torsades de pointes / 저마그네슘</span></div><span class="emg-dose">2 g (8 mmol)</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Calcium Chloride 10% <span class="emg-route">IV</span></span><span class="emg-sub">고칼륨혈증 / CCB 과량</span></div><span class="emg-dose">10 mL</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">NaHCO₃ 8.4% <span class="emg-route">IV</span></span><span class="emg-sub">고칼륨혈증 / TCA 과량</span></div><span class="emg-dose">50 mL</span></div>
+  </div></details>
+
+  <details class="emg-section"><summary class="emg-sec-hdr" style="background:#ea580c;">⚡ ANAPHYLAXIS<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Epinephrine IM <span class="emg-route">IM</span></span><span class="emg-sub">필요 시 5분마다 반복</span></div><span class="emg-dose">500 mcg (1:1000 0.5mL)</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Epinephrine IV <span class="emg-route">IV</span></span><span class="emg-sub">심정지 임박 시, 소량 적정</span></div><span class="emg-dose">50 mcg bolus</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Hydrocortisone <span class="emg-route">IV</span></span><span class="emg-sub"></span></div><span class="emg-dose">200 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Chlorphenamine <span class="emg-route">IV</span></span><span class="emg-sub"></span></div><span class="emg-dose">10 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">IV Fluids <span class="emg-route">IV</span></span><span class="emg-sub">급속 bolus</span></div><span class="emg-dose">500–1000 mL 결정질</span></div>
+  </div></details>
+
+  <details class="emg-section"><summary class="emg-sec-hdr" style="background:#ca8a04;">⏱ SEVERE BRADYCARDIA<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Atropine <span class="emg-route">IV</span></span><span class="emg-sub">q3–5min 반복, 최대 3mg (2020 AHA)</span></div><span class="emg-dose">1 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Epinephrine infusion <span class="emg-route">IV</span></span><span class="emg-sub"></span></div><span class="emg-dose">2–10 mcg/min</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Isoprenaline <span class="emg-route">IV</span></span><span class="emg-sub">심박수 맞춰 적정</span></div><span class="emg-dose">5 mcg/min</span></div>
+  </div></details>
+
+  <details class="emg-section"><summary class="emg-sec-hdr" style="background:#16a34a;">🧪 HYPERKALAEMIA<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Calcium Chloride 10% <span class="emg-route">IV</span></span><span class="emg-sub">심장보호. 5–10분에 걸쳐</span></div><span class="emg-dose">10 mL</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Insulin + D50W <span class="emg-route">IV</span></span><span class="emg-sub">D50W 50mL와 함께</span></div><span class="emg-dose">Insulin 10 u + D50W 50mL</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Salbutamol <span class="emg-route">Neb</span></span><span class="emg-sub"></span></div><span class="emg-dose">10–20 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">NaHCO₃ 8.4% <span class="emg-route">IV</span></span><span class="emg-sub">대사산증 동반 시</span></div><span class="emg-dose">50 mL</span></div>
+  </div></details>
+
+  <details class="emg-section"><summary class="emg-sec-hdr" style="background:#7c3aed;">⚠️ HYPERTENSIVE CRISIS<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Labetalol <span class="emg-route">IV</span></span><span class="emg-sub">2분에 걸쳐. 10분마다 반복 Max 200mg</span></div><span class="emg-dose">20 mg bolus</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Nitroglycerin <span class="emg-route">IV</span></span><span class="emg-sub">5 mcg/min 시작 → 증량</span></div><span class="emg-dose">5–200 mcg/min</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Nicardipine <span class="emg-route">IV</span></span><span class="emg-sub">5 mg/hr 시작 → 최대 15 mg/hr</span></div><span class="emg-dose">5–15 mg/hr</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Hydralazine <span class="emg-route">IV</span></span><span class="emg-sub">20분에 걸쳐</span></div><span class="emg-dose">5–10 mg</span></div>
+  </div></details>
+
+  <details class="emg-section"><summary class="emg-sec-hdr" style="background:#0891b2;">💧 ACUTE PULMONARY OEDEMA<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Furosemide <span class="emg-route">IV</span></span><span class="emg-sub">bolus</span></div><span class="emg-dose">40–80 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Nitroglycerin <span class="emg-route">IV/SL</span></span><span class="emg-sub">SBP ≥ 90 mmHg 확인 후</span></div><span class="emg-dose">5–10 mcg/min</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Morphine <span class="emg-route">IV</span></span><span class="emg-sub">호흡억제 주의</span></div><span class="emg-dose">2–4 mg</span></div>
+  </div></details>
+
+  <details class="emg-section"><summary class="emg-sec-hdr" style="background:#6d28d9;">⚡ STATUS EPILEPTICUS<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Lorazepam <span class="emg-route">IV</span></span><span class="emg-sub">2분에 걸쳐. 필요 시 반복</span></div><span class="emg-dose">4 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Midazolam <span class="emg-route">IV/IM</span></span><span class="emg-sub">IV line 없을 시 IM 10mg</span></div><span class="emg-dose">5–10 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Levetiracetam <span class="emg-route">IV</span></span><span class="emg-sub">15분 infusion</span></div><span class="emg-dose">1000–3000 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Phenytoin <span class="emg-route">IV</span></span><span class="emg-sub">50mg/min 이하. ECG 모니터링</span></div><span class="emg-dose">15–20 mg/kg</span></div>
+  </div></details>
+
+  <details class="emg-section"><summary class="emg-sec-hdr" style="background:#0d9488;">💉 OPIOID OVERDOSE<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Naloxone <span class="emg-route">IV</span></span><span class="emg-sub">2–3분마다 반복. ICU: 0.04mg부터</span></div><span class="emg-dose">0.04–0.4 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Naloxone infusion <span class="emg-route">IV</span></span><span class="emg-sub">bolus 2/3 시간당</span></div><span class="emg-dose">0.25–0.5 mg/hr</span></div>
+  </div></details>
+
+  <details class="emg-section"><summary class="emg-sec-hdr" style="background:#b45309;">🫁 ACUTE SEVERE ASTHMA<span class="emg-caret">▾</span></summary><div class="emg-list">
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Salbutamol <span class="emg-route">Neb</span></span><span class="emg-sub">필요 시 반복 또는 연속 neb</span></div><span class="emg-dose">5 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Ipratropium <span class="emg-route">Neb</span></span><span class="emg-sub">Salbutamol과 병용</span></div><span class="emg-dose">0.5 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Hydrocortisone <span class="emg-route">IV</span></span><span class="emg-sub"></span></div><span class="emg-dose">100–200 mg</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">MgSO₄ <span class="emg-route">IV</span></span><span class="emg-sub">20분에 걸쳐 천천히</span></div><span class="emg-dose">2 g</span></div>
+    <div class="emg-item"><div class="emg-left"><span class="emg-name">Epinephrine IM <span class="emg-route">IM</span></span><span class="emg-sub">생명 위협 시</span></div><span class="emg-dose">500 mcg (1:1000 0.5mL)</span></div>
+  </div></details>
+
+</div>
+
+<div id="tab-fluid" style="display:none;">
+
+  <!-- ── 설정 바 ── -->
+  <div class="fluid-setting-bar">
+    <div class="fset-group">
+      <span class="fset-label">듀티</span>
+      <button class="fset-btn active" id="duty-btn-12" type="button" onclick="setDutyMode('12hr',this)">12hr (2교대)</button>
+      <button class="fset-btn" id="duty-btn-8" type="button" onclick="setDutyMode('8hr',this)">8hr (3교대)</button>
+      <button class="fset-btn" id="duty-btn-24" type="button" onclick="setDutyMode('24hr',this)">24hr (하루)</button>
+    </div>
+    <div class="fset-group">
+      <span class="fset-label">Output</span>
+      <button class="fset-btn active" id="out-btn-simple" type="button" onclick="setOutputMode('simple',this)">간단</button>
+      <button class="fset-btn" id="out-btn-detail" type="button" onclick="setOutputMode('detail',this)">상세</button>
+    </div>
+    <div class="fset-group">
+      <span class="fset-label">체온</span>
+      <input type="number" id="fluid-temp" value="37.0" min="35" max="42" step="0.1" style="width:58px;font-family:var(--mono);font-size:13px;padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);text-align:center;" oninput="updateFluidCalc()"> <span style="font-size:12px;color:var(--muted);">°C</span>
+    </div>
+    <div class="fset-group">
+      <span class="fset-label">기계환기</span>
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px;">
+        <input type="checkbox" id="fluid-vent" checked onchange="onVentChange()" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;">
+        <span style="color:var(--text2);">기계환기 중</span>
+      </label>
+    </div>
+    <div class="fset-group" id="vent-detail-group">
+      <span class="fset-label">가습기</span>
+      <select id="fluid-humid" class="fluid-select" onchange="updateFluidCalc()" style="font-size:12px;padding:4px 7px;">
+        <option value="hme">HME (수동 가습)</option>
+        <option value="heated">가열식 가습기</option>
+        <option value="none">가습 없음</option>
+      </select>
+    </div>
+    <div class="fset-group" id="vent-tv-group">
+      <span class="fset-label">TV</span>
+      <input type="number" id="fluid-tv" value="450" min="100" max="900" step="50"
+        style="width:58px;font-family:var(--mono);font-size:13px;padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);text-align:center;"
+        oninput="updateFluidCalc()"> <span style="font-size:12px;color:var(--muted);">mL</span>
+      <span style="font-size:12px;color:var(--muted);margin:0 4px;">RR</span>
+      <input type="number" id="fluid-rr" value="14" min="6" max="35" step="1"
+        style="width:44px;font-family:var(--mono);font-size:13px;padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);text-align:center;"
+        oninput="updateFluidCalc()"> <span style="font-size:12px;color:var(--muted);">/min</span>
+    </div>
+    <div class="fset-group">
+      <span class="fset-label">목표 Balance</span>
+      <input type="number" id="fluid-target" value="0" min="-2000" max="2000" step="100" style="width:75px;font-family:var(--mono);font-size:13px;padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);text-align:center;" oninput="updateFluidCalc()"> <span style="font-size:12px;color:var(--muted);">mL</span>
+    </div>
+  </div>
+
+  <!-- ── 상단 2열: 수액 계획 + 분포 계산 ── -->
+  <div class="fluid-top-grid">
+
+    <!-- 수액 계획 패널 -->
+    <details class="fluid-card fluid-card-acc" id="fluid-plan-card">
+      <summary class="fluid-card-hdr">📋 수액 계획 <span style="font-size:11px;color:var(--muted);font-weight:400;">목표 Balance 기반</span><span class="fluid-caret">▾</span></summary>
+
+      <!-- 약물 carrier 자동 -->
+      <div class="fluid-row-hdr">약물 carrier (자동)</div>
+      <div id="vp-auto-list" class="fluid-auto-list">
+        <span style="color:var(--muted2);font-size:12px;">현재약물에 켜진 인퓨전 약물의 mL/hr 자동 합산</span>
+      </div>
+      <div class="fluid-row-total"><span>약물 carrier 합계</span><span id="vp-total" class="fluid-mono">— mL</span></div>
+
+      <!-- 일반 수액 -->
+      <div class="fluid-row-hdr" style="margin-top:10px;">일반 수액 <button class="fluid-add-btn" type="button" onclick="addFluidRow()">＋ 추가</button></div>
+      <div id="fluid-rows"></div>
+
+      <!-- 혈액제제 -->
+      <div class="fluid-row-hdr" style="margin-top:10px;">혈액제제·콜로이드 <button class="fluid-add-btn" type="button" onclick="addBloodRow()">＋ 추가</button></div>
+      <div id="blood-rows"></div>
+
+      <!-- 기타 -->
+      <div class="fluid-row-hdr" style="margin-top:10px;">기타 Input <span style="font-size:11px;color:var(--muted);">(TPN, 항생제 등)</span></div>
+      <div class="fluid-inp-row">
+        <input type="number" id="fluid-other-input" value="0" min="0" step="10" inputmode="decimal" style="width:80px;" class="fluid-num-inp" oninput="updateFluidCalc()">
+        <span class="fluid-unit">mL</span>
+      </div>
+
+      <!-- 결과 -->
+      <div class="fluid-result-box" id="fluid-plan-result">
+        <div class="fluid-result-row"><span>예상 Total Input</span><span id="plan-total-in" class="fluid-mono plan-val">— mL</span></div>
+        <div class="fluid-result-row"><span>예상 Total Output</span><span id="plan-total-out" class="fluid-mono">— mL</span></div>
+        <div id="plan-insens-detail" style="font-size:11px;color:var(--muted);padding:2px 0 4px;line-height:1.5;"></div>
+        <div class="fluid-result-row fluid-result-highlight"><span>예상 Net Balance</span><span id="plan-net" class="fluid-mono">— mL</span></div>
+        <div class="fluid-result-row" id="plan-net-kg-row" style="margin-top:2px;"><span style="font-size:11px;color:var(--muted);">⚖️ 체중대비 (mL/kg)</span><span id="plan-net-kg" class="fluid-mono" style="font-size:12px;">—</span></div>
+        <div class="fluid-result-row" style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px;"><span>💡 권고 유지수액</span><span id="plan-suggest" class="fluid-mono" style="color:var(--accent);font-weight:800;">— mL/hr</span></div>
+        <div class="fluid-result-row" style="margin-top:4px;"><span style="font-size:11px;color:var(--muted);">📐 하루 최소 필요량 (참고)</span><span id="plan-maint" class="fluid-mono" style="font-size:11px;color:var(--muted);">—</span></div>
+      </div>
+    </details>
+
+    <!-- 분포 계산 패널 -->
+    <details class="fluid-card fluid-card-acc" id="fluid-dist-card">
+      <summary class="fluid-card-hdr">🧮 수액 분포 계산 <span style="font-size:11px;color:var(--muted);font-weight:400;">이론적 예측</span><span class="fluid-caret">▾</span></summary>
+      <div id="fluid-dist-list">
+        <div style="overflow-x:auto;">
+          <table class="dist-tbl">
+          <thead><tr>
+            <th style="min-width:120px;">수액</th>
+            <th style="text-align:right;min-width:70px;">투여량</th>
+            <th style="text-align:center;min-width:80px;">🔴 IVF<br><span style="font-weight:400;font-size:10px;">혈관내</span></th>
+            <th style="text-align:center;min-width:80px;">🟣 ISF<br><span style="font-weight:400;font-size:10px;">간질</span></th>
+            <th style="text-align:center;min-width:80px;">🔵 ICF<br><span style="font-weight:400;font-size:10px;">세포내</span></th>
+          </tr></thead>
+          <tbody id="dist-tbody"></tbody>
+          </table>
+          </div>
+          <div id="dist-compartment-ref" style="margin-top:12px;"></div>
+        </div><!-- /fluid-dist-list overflow -->
+      </div><!-- /fluid-dist-list -->
+    </details><!-- /fluid-dist-card -->
+
+  <!-- ===== v3.11 영양 요구량 ===== -->
+  <details class="calc-card nut-card fluid-card-acc">
+    <summary class="calc-title">🍽 영양 요구량 <span class="calc-subtitle">열량·단백 · ASPEN/ESPEN</span><span class="fluid-caret">▾</span></summary>
+    <div class="elyte-note-wt">체중 <b id="nut-wt-disp">60</b> kg · 신장 <b id="nut-ht-disp">—</b> cm (<span id="nut-sex-disp">남성</span>) <span style="color:var(--muted2);">— Vent 탭 신장 연동</span></div>
+    <div id="nut-out"></div>
+    <div class="elyte-ref"><b>열량:</b> 12–25 kcal/kg/일(ASPEN 2022), 급성기 ≤70% · <b>단백:</b> 1.2–2.0 g/kg(ASPEN), 비만 BMI30–40 2.0·>40 2.5 g/kg IBW · BMI≥30은 IBW 기준 · 출처: ASPEN 2022, ESPEN 2023, EMCrit IBCC</div>
+  </details>
+
+  </div><!-- /tab-fluid -->
+
+<div id="tab-abx" style="display:none;"></div>
+<div id="tab-tox" style="display:none;"></div>
+<div id="tab-score" style="display:none;"></div>
+
+<div id="tab-fav" style="display:none;">
+  <div class="fav-tab-hdr">⭐ 즐겨찾기 <span class="fav-tab-sub">자주 쓰는 약물 모아보기</span></div>
+  <div id="fav-list"></div>
+</div>
+
+<div id="tab-active" style="display:none;">
+  <div id="active-summary"></div>
+  <div id="active-list-label" style="display:none;" class="active-list-label">약물 상세 · 조절</div>
+  <div id="active-drugs-list"></div>
+</div><!-- /app -->
+
+<section class="page-intro" aria-labelledby="page-h1">
+<h1 id="page-h1" data-page-h1>범용 인퓨전 계산기</h1>
+<p data-page-intro>목록에 없는 약물도 믹스 정보만으로 주입 속도와 용량을 계산할 수 있습니다.</p>
+<div class="pi-drugs" data-page-drugs></div>
+<nav class="pi-links" aria-label="전체 계산기"><a href="/vasopressor/">🔴 승압제·강심제 용량 계산</a>
+<a href="/sedation/">😴 진정·진통·근이완제 용량 계산</a>
+<a href="/cardiovascular/">🫀 심혈관·항부정맥·강압제 용량 계산</a>
+<a href="/other-drugs/">💙 인슐린·헤파린·이뇨제·PPI·길항제 용량 계산</a>
+<a href="/antibiotics/">🦠 ICU 항생제 용량 — 신기능·투석·CRRT·간기능 조절</a>
+<a href="/electrolyte/">🧪 전해질 교정 · 신기능 · 삼투압 계산</a>
+<a href="/infusion-calculator/">🧮 범용 인퓨전 계산기</a>
+<a href="/scores/">📊 중환자 중증도·장기부전 점수</a>
+<a href="/ventilator/">🫁 인공호흡기 · ABGA · 폐보호 환기 · 이탈 계산</a>
+<a href="/crrt/">💧 CRRT(CKRT) 처방 참고 계산</a>
+<a href="/fluid-nutrition/">🥤 수액 I/O 관리 · ICU 영양 목표</a>
+<a href="/emergency/">🚨 응급약물 신속 참조 용량</a>
+<a href="/toxicology/">☠️ 중독 처치 · 해독제 용량 (국내 자료 기반)</a></nav>
+<div class="pi-meta"><button type="button" data-open-changelog>📋 업데이트 내역</button></div>
+</section>
+<footer>
+  <div class="footer-disclaimer">
+    <div class="fd-title">⚠️ 면책 조항 (Disclaimer)</div>
+    <div class="fd-body">
+      본 계산기는 <b>의료 전문가의 임상적 판단을 보조하기 위한 참고 도구</b>이며, 진단·처방·치료의 근거로 단독 사용할 수 없습니다.
+      모든 계산 결과는 <b>반드시 실제 투여 전 독립적으로 재확인</b>해야 하며, 환자의 개별 임상 상태·동반질환·기관 프로토콜에 따라 달라질 수 있습니다.
+      본 도구의 사용으로 발생하는 어떠한 결과에 대해서도 제작자는 법적 책임을 지지 않습니다.
+      최종 의학적 결정과 그 책임은 전적으로 처방 의료진에게 있습니다.
+      <br><b>사용 목적:</b> 공개된 공식·가이드라인 수치를 의료진이 입력한 값으로 계산·표시하는 참고용 계산·참조 도구이며, 진단·치료 결정을 내리거나 이를 대체하지 않습니다.
+    </div>
+  </div>
+
+  <div class="footer-acc">
+    <button class="footer-acc-btn" type="button" onclick="toggleRefAcc(this)">📚 근거 및 출처 (References) <span class="facc-arrow">▾</span></button>
+    <div class="footer-acc-body">
+      <div class="ref-cat">약물 용량·가이드라인</div>
+      <ul class="ref-list">
+        <li>Surviving Sepsis Campaign 2021 — <a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-guidelines-2021" target="_blank" rel="noopener">SCCM</a></li>
+        <li>AHA ACLS Guidelines 2020 — <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines" target="_blank" rel="noopener">AHA</a></li>
+        <li>약물 제품정보(PI) / FDA Label — <a href="https://www.accessdata.fda.gov/scripts/cder/daf/" target="_blank" rel="noopener">FDA DailyMed</a></li>
+        <li>용량 참조 — <a href="https://www.mdcalc.com" target="_blank" rel="noopener">MDCalc</a></li>
+      </ul>
+
+      <div class="ref-cat">수액 분포·요법</div>
+      <ul class="ref-list">
+        <li>Plasma-Lyte 148 조성 (PI) — <a href="https://www.drugs.com/pro/plasma-lyte-148.html" target="_blank" rel="noopener">Drugs.com PI</a></li>
+        <li>수액 체액 분포: Norberg 2010, Chappell 2008, Bhardwaj 2006</li>
+        <li>알부민: Caironi 2014 (ALBIOS), Finfer 2011 (SAFE)</li>
+        <li>유지수액 4-2-1: Holliday-Segar 1957 · NICE CG174 — <a href="https://www.nice.org.uk/guidance/cg174" target="_blank" rel="noopener">NICE</a></li>
+      </ul>
+
+      <div class="ref-cat">전해질·산염기</div>
+      <ul class="ref-list">
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/1244564/" target="_blank" rel="noopener">Cockcroft-Gault, Nephron 1976 (CrCl)</a></li>
+        <li><a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2102953" target="_blank" rel="noopener">CKD-EPI 2021 race-free, Inker NEJM 2021</a></li>
+        <li><a href="https://kdigo.org/guidelines/ckd-evaluation-and-management/" target="_blank" rel="noopener">KDIGO 2024 CKD 가이드라인</a></li>
+        <li><a href="https://journals.lww.com/euro-emergencymed/fulltext/2020/10000/acute_hyperkalemia_in_the_emergency_department__a.10.aspx" target="_blank" rel="noopener">KDIGO 급성 고K 관리 (EJEM 2020)</a></li>
+        <li><a href="https://emcrit.org/ibcc/gfr/" target="_blank" rel="noopener">EMCrit IBCC — GFR 약물용량</a></li>
+        <li><a href="http://www.surgicalcriticalcare.net/Guidelines/Electrolyte%20replacement%202018.pdf" target="_blank" rel="noopener">ICU 전해질 보충 프로토콜 (Surgical Critical Care)</a></li>
+        <li><a href="https://njmonline.nl/article_ft.php?a=2061" target="_blank" rel="noopener">중증 저인산혈증 보충 (NJM 2018)</a></li>
+      </ul>
+      <ul class="ref-list">
+        <li>Na 교정 (Adrogué-Madias) — <a href="https://www.nejm.org/doi/full/10.1056/NEJM200005253422107" target="_blank" rel="noopener">NEJM 2000</a></li>
+        <li>저나트륨혈증 치료 표준: Sterns 2024 (CJASN)</li>
+        <li>Na 교정 속도 — <a href="https://www.mdcalc.com/calc/480/sodium-correction-rate-hyponatremia-hypernatremia" target="_blank" rel="noopener">MDCalc #480</a></li>
+        <li>ABGA 해석 (Winter's·AG·Δratio) — <a href="https://litfl.com/acid-base-disorders/" target="_blank" rel="noopener">LITFL</a> · <a href="https://derangedphysiology.com" target="_blank" rel="noopener">Deranged Physiology</a></li>
+      </ul>
+
+      <div class="ref-cat">혈액제제 (한국 표준 용량)</div>
+      <ul class="ref-list">
+        <li>혈액제제 1단위 용량 — <a href="https://www.amc.seoul.kr/asan/healthinfo/management/managementDetail.do?managementId=183" target="_blank" rel="noopener">서울아산병원</a></li>
+        <li>대한적십자사 혈액관리본부 — <a href="https://www.bloodinfo.net" target="_blank" rel="noopener">혈액정보</a></li>
+      </ul>
+
+      <div class="ref-note">※ 일부 출처는 정식 학술 인용이 아닌 임상 참조 자료를 포함합니다. 각 항목의 최신 원문을 직접 확인하시는 것이 좋습니다.</div>
+    </div>
+  </div>
+
+  <div class="footer-app" data-applink-wrap="android" hidden>
+    <a class="footer-app-link" data-applink="android" data-placement="footer" href="#" target="_blank" rel="noopener" data-app-text="footer"></a>
+  </div>
+
+  <div class="footer-final">임상 적용 전 주치의 확인 필수 · 모든 값 참고용</div>
+</footer>
+</div>
+
+<!-- 피드백 모달 (AJAX POST) -->
+<div id="fb-overlay" class="fb-overlay" onclick="if(event.target===this)closeFeedback()" style="display:none;">
+  <div class="fb-modal">
+    <div class="fb-modal-hd">
+      <span>💬 피드백 보내기</span>
+      <button type="button" class="fb-x" onclick="closeFeedback()" aria-label="닫기">×</button>
+    </div>
+    <div class="fb-modal-bd">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;">버그·기능 요청·임상 의견 무엇이든 환영합니다. (이메일은 선택 — 회신 필요 시에만)</div>
+      <label class="fb-lbl">유형
+        <select id="fb-type" class="fb-inp">
+          <option value="버그">🐞 버그 신고</option>
+          <option value="기능요청">✨ 기능 요청</option>
+          <option value="안드로이드베타">📱 안드로이드 베타 신청</option>
+          <option value="임상의견">🩺 임상 의견</option>
+          <option value="기타">💭 기타</option>
+        </select>
+      </label>
+      <label class="fb-lbl">내용 *
+        <textarea id="fb-msg" class="fb-inp" rows="4" placeholder="내용을 입력하세요..."></textarea>
+      </label>
+      <label class="fb-lbl">이메일 (선택)
+        <input type="email" id="fb-email" class="fb-inp" placeholder="회신 받을 이메일 (선택)" inputmode="email">
+      </label>
+      <div id="fb-status" class="fb-status"></div>
+      <button type="button" id="fb-submit" class="fb-submit" onclick="submitFeedback()">보내기</button>
+    </div>
+  </div>
+</div>
+
+<div class="nsheet-bd" id="nsheet-bd" hidden></div>
+<div class="nsheet nsheet-group" id="nsheet-drug" data-sheet="drug" role="menu" aria-label="약물 메뉴" hidden>
+<div class="nsheet-grid" style="--cols:3">
+<a class="nsheet-item" href="/vasopressor/" data-tab="vp"><span class="ni-ic" aria-hidden="true">🔴</span><span class="ni-lb">승압</span></a>
+<a class="nsheet-item" href="/sedation/" data-tab="sd"><span class="ni-ic" aria-hidden="true">😴</span><span class="ni-lb">진정</span></a>
+<a class="nsheet-item" href="/cardiovascular/" data-tab="cardio"><span class="ni-ic" aria-hidden="true">🫀</span><span class="ni-lb">심혈관</span></a>
+<a class="nsheet-item" href="/other-drugs/" data-tab="ot"><span class="ni-ic" aria-hidden="true">💙</span><span class="ni-lb">이외</span></a>
+<a class="nsheet-item" href="/antibiotics/" data-tab="abx"><span class="ni-ic" aria-hidden="true">🦠</span><span class="ni-lb">항생제<sup class="ni-beta">β</sup></span></a>
+</div></div>
+<div class="nsheet nsheet-group" id="nsheet-calc" data-sheet="calc" role="menu" aria-label="계산 메뉴" hidden>
+<div class="nsheet-grid" style="--cols:3">
+<a class="nsheet-item" href="/electrolyte/" data-tab="elyte"><span class="ni-ic" aria-hidden="true">🧪</span><span class="ni-lb">전해질</span></a>
+<a class="nsheet-item" href="/infusion-calculator/" data-tab="calc"><span class="ni-ic" aria-hidden="true">🧮</span><span class="ni-lb">범용계산기</span></a>
+<a class="nsheet-item" href="/scores/" data-tab="score"><span class="ni-ic" aria-hidden="true">📊</span><span class="ni-lb">Scores<sup class="ni-beta">β</sup></span></a>
+</div></div>
+<div class="nsheet nsheet-group" id="nsheet-emg" data-sheet="emg" role="menu" aria-label="응급 메뉴" hidden>
+<div class="nsheet-grid" style="--cols:3">
+<a class="nsheet-item" href="/emergency/" data-tab="emg"><span class="ni-ic" aria-hidden="true">🚨</span><span class="ni-lb">응급약물</span></a>
+<a class="nsheet-item" href="/toxicology/" data-tab="tox"><span class="ni-ic" aria-hidden="true">☠️</span><span class="ni-lb">중독·해독제<sup class="ni-beta">β</sup></span></a>
+</div></div>
+<div class="nsheet nsheet-all" id="nsheet-all" data-sheet="all" role="dialog" aria-label="전체 메뉴와 검색" hidden>
+<div class="nsearch"><span class="nsearch-ic" aria-hidden="true">🔍</span><input type="search" id="nsearch-inp" autocomplete="off" enterkeyhint="go" placeholder="약물·계산기·항목 검색 (초성 OK)" aria-label="검색"><button type="button" class="nsearch-x" id="nsearch-close" aria-label="닫기">✕</button></div>
+<div class="nsearch-res" id="nsearch-res" role="listbox" hidden></div>
+<div class="nall" id="nall">
+<div class="nall-row"><div class="nall-g">💊 약물</div><div class="nall-items">
+<a class="nall-item" href="/vasopressor/" data-tab="vp"><span class="ni-ic" aria-hidden="true">🔴</span><span class="ni-lb">승압</span></a>
+<a class="nall-item" href="/sedation/" data-tab="sd"><span class="ni-ic" aria-hidden="true">😴</span><span class="ni-lb">진정</span></a>
+<a class="nall-item" href="/cardiovascular/" data-tab="cardio"><span class="ni-ic" aria-hidden="true">🫀</span><span class="ni-lb">심혈관</span></a>
+<a class="nall-item" href="/other-drugs/" data-tab="ot"><span class="ni-ic" aria-hidden="true">💙</span><span class="ni-lb">이외</span></a>
+<a class="nall-item" href="/antibiotics/" data-tab="abx"><span class="ni-ic" aria-hidden="true">🦠</span><span class="ni-lb">항생제<sup class="ni-beta">β</sup></span></a>
+</div></div>
+<div class="nall-row"><div class="nall-g">🧮 계산</div><div class="nall-items">
+<a class="nall-item" href="/electrolyte/" data-tab="elyte"><span class="ni-ic" aria-hidden="true">🧪</span><span class="ni-lb">전해질</span></a>
+<a class="nall-item" href="/infusion-calculator/" data-tab="calc"><span class="ni-ic" aria-hidden="true">🧮</span><span class="ni-lb">범용계산기</span></a>
+<a class="nall-item" href="/scores/" data-tab="score"><span class="ni-ic" aria-hidden="true">📊</span><span class="ni-lb">Scores<sup class="ni-beta">β</sup></span></a>
+</div></div>
+<div class="nall-row"><div class="nall-g"></div><div class="nall-items">
+<a class="nall-item" href="/ventilator/" data-tab="ibw"><span class="ni-ic" aria-hidden="true">🫁</span><span class="ni-lb">Vent<sup class="ni-beta">β</sup></span></a>
+<a class="nall-item" href="/crrt/" data-tab="crrt"><span class="ni-ic" aria-hidden="true">💧</span><span class="ni-lb">CRRT<sup class="ni-beta">β</sup></span></a>
+<a class="nall-item" href="/fluid-nutrition/" data-tab="fluid"><span class="ni-ic" aria-hidden="true">🥤</span><span class="ni-lb">수액·영양</span></a>
+</div></div>
+<div class="nall-row"><div class="nall-g">🚨 응급</div><div class="nall-items">
+<a class="nall-item" href="/emergency/" data-tab="emg"><span class="ni-ic" aria-hidden="true">🚨</span><span class="ni-lb">응급약물</span></a>
+<a class="nall-item" href="/toxicology/" data-tab="tox"><span class="ni-ic" aria-hidden="true">☠️</span><span class="ni-lb">중독·해독제<sup class="ni-beta">β</sup></span></a>
+</div></div>
+<div class="nall-row"><div class="nall-g">⭐</div><div class="nall-items">
+<a class="nall-item" href="#" data-tab="active"><span class="ni-ic" aria-hidden="true">💉</span><span class="ni-lb">현재약물</span></a>
+<a class="nall-item" href="#" data-tab="fav"><span class="ni-ic" aria-hidden="true">⭐</span><span class="ni-lb">즐겨찾기</span></a>
+</div></div>
+</div></div>
+<div class="ntoast" id="ntoast" role="status" aria-live="polite" hidden></div>
+<script src="/assets/js/nav.config.js?v=ef04d8bc"></script>
+<script src="/assets/js/changelog.js?v=ef04d8bc"></script>
+<script src="/assets/js/nav-registry.js?v=ef04d8bc"></script>
+<script src="/assets/js/core.js?v=ef04d8bc"></script>
+<script src="/assets/js/patient.config.js?v=ef04d8bc"></script>
+<script src="/assets/js/patient-ext.js?v=ef04d8bc"></script>
+<script src="/assets/js/data/abx.data.js?v=ef04d8bc"></script>
+<script src="/assets/js/abx.js?v=ef04d8bc"></script>
+<script src="/assets/js/data/tox.data.js?v=ef04d8bc"></script>
+<script src="/assets/js/tox.js?v=ef04d8bc"></script>
+<script src="/assets/js/data/scores.data.js?v=ef04d8bc"></script>
+<script src="/assets/js/scores.js?v=ef04d8bc"></script>
+<script src="/assets/js/app-promo.js?v=ef04d8bc"></script>
+<script src="/assets/js/nav-markup.js?v=ef04d8bc"></script>
+<script src="/assets/js/nav-ui.js?v=ef04d8bc"></script>
+</body>
+</html>
