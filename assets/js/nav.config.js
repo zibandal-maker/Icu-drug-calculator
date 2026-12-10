@@ -25,6 +25,7 @@
       { id: 'crrt',  label: 'CRRT',      icon: '💧', beta: true },
       { id: 'fluid', label: '수액·영양', icon: '🥤' },
       { id: 'emg',   label: '응급',      icon: '🚨' },
+      { id: 'etc',   label: '기타',      icon: '📋' },
       { id: 'mine',  label: '',        icon: '⭐', hiddenInBar: true }  /* 환자바 버튼으로 진입 */
     ],
     /* 메뉴 바 마지막 버튼: 전체 메뉴 + 검색 (한 화면) */
@@ -50,18 +51,29 @@
       mode: 'home',
       homeHint: '첫 화면입니다 · 뒤로 한 번 더 누르면 종료',
       exitHint: '뒤로 한 번 더 누르면 종료됩니다',
-      closeHint: ''
+      closeHint: '',
+      armEvents: ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']   /* 사용자 활성화가 생기는 이벤트에서만 기록 적재 */
     },
-    /* 모바일: 아래로 스크롤 시 환자 정보 줄을 숨기고 메뉴만 고정, 위로 스크롤 시 다시 표시 */
+    /* 모바일: 아래로 스크롤 시 환자 정보 줄을 숨기고 메뉴 + 슬림바만 고정.
+       expandOn 'top' = 맨 위로 돌아왔을 때만 다시 펼침(보던 내용 가림 없음) · 'up' = 위로 스크롤하면 즉시 펼침 */
     stickyCollapse: {
       enabled: true,
       media: '(max-width: 639px)',
       minScroll: 140,          /* 이 위치보다 위에서는 항상 펼침 */
       delta: 14,               /* 손떨림 방지: 이만큼 움직여야 반응 */
+      expandOn: 'top',
+      expandSlack: 4,          /* 맨 위 판정 여유(px) */
       barId: 'sticky-bar',
       navId: 'gnav',
       keepOpenIds: ['pt-quick-wrap'],   /* 이 요소가 보이는 동안은 숨기지 않음 */
-      chip: { nameId: 'ptName', weightId: 'bwt', fallbackName: '환자', unit: 'kg' }
+      chip: { nameId: 'ptName', weightId: 'bwt', fallbackName: '환자', unit: 'kg', action: '▾ 펼치기' }
+    },
+    /* 맨 위로: retapActive = 지금 화면의 메뉴 버튼을 다시 누르면 맨 위로(일정 이상 내려가 있을 때만, 아니면 원래 동작)
+               fab = 오른쪽 아래 ▲ 버튼 — showAfter(화면 높이 배수) 이상 내려갔을 때만, 입력 중(키보드)에는 숨김 */
+    scrollTop: {
+      retapActive: true,
+      retapMinScroll: 200,
+      fab: { enabled: true, showAfter: 1.2, label: '맨 위로', icon: '▲', hideWhileTyping: true }
     },
     search: {
       maxResults: 8,            /* 한 화면, 스크롤 없음 */
@@ -76,7 +88,7 @@
       sectionSelectors: ['.calc-card-hdr', '.elyte-acc-btn', 'summary', '.fluid-card-hdr', '.emg-name', '.crrt-sec > div:first-child'],
       sectionStrip: ['.eacc-arrow', '.emg-caret', '.emg-route', '.vca-hint', '.facc-arrow'],
       sectionMaxLen: 42,
-      sectionExcludeTabs: ['abx', 'tox', 'score'],
+      sectionExcludeTabs: ['abx', 'tox', 'score', 'care'],
       /* 영문·기호 섹션 제목에 한글 검색어 연결 [제목에 포함된 문자열, 별칭] */
       sectionAliases: [
         ['CARDIAC ARREST', '심정지 소생술 CPR'], ['ANAPHYLAXIS', '아나필락시스 과민반응'], ['BRADYCARDIA', '서맥'], ['HYPERKALAEMIA', '고칼륨혈증 고칼륨'],
@@ -192,6 +204,16 @@
                h1: '중독 처치 · 해독제 용량 (국내 자료 기반)',
                description: '아세트아미노펜 노모그램과 NAC 2-bag/3-bag 용량, 디곡신 Fab vial 계산, 유기인계 아트로핀·프랄리독심, 글루포시네이트·글리포세이트·파라콰트·클로르페나피르 등 국내 농약 중독, 일산화탄소·시안화물, 메탄올, 살모사 교상 항독소, 해독제 25종 체중 기반 용량과 국내 거점병원 비축 표시.',
                intro: '대한의사협회지 응급 해독제 특집, 대한임상독성학회 자료, 국립중앙의료원 거점병원 비축 목록을 1차 근거로 정리했습니다. 체중을 입력하면 해독제 용량이 자동 계산됩니다.' } },
+
+      /* ── 기타 ── */
+      { id: 'care', tab: 'care', group: 'etc', label: 'ICU Daily Check', icon: '📋', slug: 'daily-check', beta: true,
+        keywords: ['daily check', '데일리 체크', '일일점검', '회진', '체크리스트', 'checklist', 'FAST HUGS', 'FASTHUGS BID', '번들', 'bundle',
+                   '스트레스궤양', 'SUP', 'DVT', 'VTE', '혈전예방', 'VAP', '커프압', '도뇨관', '섬망', '욕창', '눈 보호'],
+        enter: ['renderCareTab'],
+        seo: { title: 'ICU Daily Check — 회진 체크리스트 (스트레스 궤양·DVT 예방·VAP·카테터·혈당)',
+               h1: 'ICU Daily Check · 중환자 일일 회진 체크리스트',
+               description: 'FAST HUGS BID 기반 중환자 일일 점검: 스트레스 궤양 예방(SUP), DVT·VTE 예방 용량(CrCl·BMI 반영), 혈당, 영양 단백 목표, SAT·SBT, VAP 묶음·커프압, 카테터 제거, 항생제 de-escalation, 눈 보호, 섬망, 수혈 역치.',
+               intro: '환자 상태(삽관·승압제·응고장애·카테터 등)를 켜면 오늘 챙겨야 할 항목만 위로 올라오고, 체중·CrCl에 맞춘 예방 용량을 함께 보여줍니다. 체크는 환자별로 하루 단위 저장됩니다.' } },
 
       /* ── 내 것 (환자바 버튼에서 진입, 페이지 없음) ── */
       { id: 'active', tab: 'active', group: 'mine', label: '현재약물', icon: '💉', noPage: true,

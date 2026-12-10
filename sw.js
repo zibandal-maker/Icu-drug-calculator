@@ -1,7 +1,7 @@
 /* ICU 약물 계산기 — Service Worker (v4 멀티페이지, build.mjs가 생성)
    네트워크 우선 · 실패 시 캐시. 모든 페이지가 전체 앱을 포함하므로
    오프라인 내비게이션 폴백은 '/' 로 충분 (라우터가 URL로 탭 복원). */
-var CACHE_VER = 'icucalc-ef04d8bc';
+var CACHE_VER = 'icucalc-e1277d4b';
 var CORE = [
   "/",
   "/vasopressor/",
@@ -17,27 +17,30 @@ var CORE = [
   "/fluid-nutrition/",
   "/emergency/",
   "/toxicology/",
+  "/daily-check/",
   "/manifest.json",
   "/icon-192.png",
   "/icon-512.png",
-  "/assets/css/app.css?v=ef04d8bc",
-  "/assets/css/nav.css?v=ef04d8bc",
-  "/assets/js/app-links.js?v=ef04d8bc",
-  "/assets/js/nav.config.js?v=ef04d8bc",
-  "/assets/js/changelog.js?v=ef04d8bc",
-  "/assets/js/nav-registry.js?v=ef04d8bc",
-  "/assets/js/core.js?v=ef04d8bc",
-  "/assets/js/patient.config.js?v=ef04d8bc",
-  "/assets/js/patient-ext.js?v=ef04d8bc",
-  "/assets/js/data/abx.data.js?v=ef04d8bc",
-  "/assets/js/abx.js?v=ef04d8bc",
-  "/assets/js/data/tox.data.js?v=ef04d8bc",
-  "/assets/js/tox.js?v=ef04d8bc",
-  "/assets/js/data/scores.data.js?v=ef04d8bc",
-  "/assets/js/scores.js?v=ef04d8bc",
-  "/assets/js/app-promo.js?v=ef04d8bc",
-  "/assets/js/nav-markup.js?v=ef04d8bc",
-  "/assets/js/nav-ui.js?v=ef04d8bc"
+  "/assets/css/app.css?v=e1277d4b",
+  "/assets/css/nav.css?v=e1277d4b",
+  "/assets/js/app-links.js?v=e1277d4b",
+  "/assets/js/nav.config.js?v=e1277d4b",
+  "/assets/js/changelog.js?v=e1277d4b",
+  "/assets/js/nav-registry.js?v=e1277d4b",
+  "/assets/js/core.js?v=e1277d4b",
+  "/assets/js/patient.config.js?v=e1277d4b",
+  "/assets/js/patient-ext.js?v=e1277d4b",
+  "/assets/js/data/abx.data.js?v=e1277d4b",
+  "/assets/js/abx.js?v=e1277d4b",
+  "/assets/js/data/tox.data.js?v=e1277d4b",
+  "/assets/js/tox.js?v=e1277d4b",
+  "/assets/js/data/scores.data.js?v=e1277d4b",
+  "/assets/js/scores.js?v=e1277d4b",
+  "/assets/js/data/care.data.js?v=e1277d4b",
+  "/assets/js/care.js?v=e1277d4b",
+  "/assets/js/app-promo.js?v=e1277d4b",
+  "/assets/js/nav-markup.js?v=e1277d4b",
+  "/assets/js/nav-ui.js?v=e1277d4b"
 ];
 self.addEventListener('install', function (e) {
   self.skipWaiting();

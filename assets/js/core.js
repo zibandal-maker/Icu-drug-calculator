@@ -736,6 +736,18 @@ function toggleCustomMix(drugId, btn){
   if(fn) fn();
 }
 
+/* 커스텀 믹스 가드 — 기본 농도 대비 ratio배 이상 차이 = 단위 착오(mg↔mcg) 가능성 → 결과 줄에 경고 */
+var MIX_GUARD = { ratio:10, msg:'기본 농도의 {x}배 — 약물량 단위(mg) 확인' };
+function mixDefaultConc(drugId){
+  for(var i=0;i<DRUGS.length;i++){ var d=DRUGS[i]; if((d.id==='c-'+drugId||d.id===drugId) && d.dose && d.dose.conc) return d.dose.conc; }
+  return null;
+}
+function mixGuardHtml(drugId, conc){
+  var def=mixDefaultConc(drugId); if(!def||!(conc>0)) return '';
+  var r=conc/def; if(r<MIX_GUARD.ratio && r>1/MIX_GUARD.ratio) return '';
+  var x=r>=1?Math.round(r):'1/'+Math.round(1/r);
+  return ' <b class="mix-guard">⚠ '+MIX_GUARD.msg.replace('{x}',x)+'</b>';
+}
 function updateCustomConc(drugId, calcFn){
   var drugEl = document.getElementById('mix-drug-'+drugId);
   var volEl  = document.getElementById('mix-vol-'+drugId);
@@ -749,7 +761,8 @@ function updateCustomConc(drugId, calcFn){
   var unit = unitEl ? unitEl.value : 'mcg';
   var conc = unit === 'mcg' ? (drug*1000/vol) : (drug/vol);
   var unitLabel = unit === 'mcg' ? 'mcg/mL' : 'mg/mL';
-  resEl.textContent = '= ' + conc.toFixed(1) + ' ' + unitLabel;
+  var dp = conc>0 && conc<0.1 ? 3 : conc<1 ? 2 : 1;   /* 저농도(예: flumazenil 0.02 mg/mL)도 0.0으로 보이지 않게 */
+  resEl.innerHTML = '= ' + conc.toFixed(dp) + ' ' + unitLabel + mixGuardHtml(drugId, conc);
   if(calcFn) calcFn();
 }
 
@@ -784,6 +797,18 @@ var tvBasis  = 'ibw';
    근거: Nexium I.V. 라벨(80 mg/30분 → 8 mg/h × 72h · 간기능 Child A·B ≤6, C ≤4 mg/h · 희석 후 NS 12h/D5W 6h),
          Protonix I.V. 라벨(재구성 후 24h 이내 사용), ACG 2021 Laine(지속 또는 간헐 고용량 3일 → PO BID 2주), ESGE 2021.
    제제 추가 시 presets 배열에 push만 하면 탭·안정성·계산 자동 반영. */
+/* ── Heparin(UFH) 적응증별 초기 용량 — DATA 단일소스 ──
+   근거: VTE = Raschke 체중기반 노모그램(80 U/kg → 18 U/kg/h), ACS = ACC/AHA(60 U/kg max 4,000 → 12 U/kg/h max 1,000 U/h).
+   bolusMax·rateMaxUh 는 원내 노모그램과 다를 수 있음 → note로 원내 기준 우선 명시. 적응증 추가 = 객체 1개 추가 */
+var HEP_PROTO = {
+  order:['vte','acs'], def:'vte',
+  vte:{ label:'VTE (DVT·PE)', bolusPerKg:80, bolusMax:10000, rate:18, rateMaxUh:null, range:[8,28],
+        nomo:'아래 aPTT 노모그램 = VTE 기준' },
+  acs:{ label:'ACS (NSTEMI·STEMI 용해제 병용)', bolusPerKg:60, bolusMax:4000, rate:12, rateMaxUh:1000, range:[8,18],
+        nomo:'ACS 재볼루스는 60·30 U/kg(최대 2,000) — 원내 ACS 노모그램 우선' },
+  note:'원내 헤파린 노모그램·aPTT 목표가 있으면 그 기준 우선. 일차 PCI 중 용량은 시술 프로토콜 따름.',
+  src:'Raschke 1993 · ACC/AHA ACS · Garcia CHEST 2012'
+};
 var PPI_CFG = {
   key:'ppi', cardId:'c-ppi',
   dose:{ default:8, unit:'mg/hr', min:2, max:8, step:1, concUnit:'mg', mode:'hr', quick:[4,6,8] },
@@ -1138,7 +1163,7 @@ var DRUGS = [
       <div class="mix-custom-wrap" id="mix-custom-dex">
         <div class="mix-custom-row">
           <span class="mix-custom-label">약물량</span>
-          <input class="mix-custom-inp" type="number" id="mix-drug-dex" value="200" min="0.1" step="any" inputmode="decimal" oninput="updateCustomConc('dex',cDex)">
+          <input class="mix-custom-inp" type="number" id="mix-drug-dex" value="0.2" min="0.1" step="any" inputmode="decimal" oninput="updateCustomConc('dex',cDex)">
           <span class="mix-custom-unit">mg</span>
           <span class="mix-custom-unit" style="padding:0 4px;color:var(--muted2);">+</span>
           <span class="mix-custom-label">총 용량</span>
@@ -1146,7 +1171,7 @@ var DRUGS = [
           <span class="mix-custom-unit">mL</span>
           <input type="hidden" id="mix-unit-dex" value="mcg">
         </div>
-        <div class="mix-custom-result" id="mix-res-dex">= 4000.0 mcg/mL</div>
+        <div class="mix-custom-result" id="mix-res-dex">= 4.0 mcg/mL</div>
       </div>
     </div>
     <div class="slider-wrap"><input type="range" id="dex-sl" min="0.2" max="1.4" step="0.1" style="accent-color:#4338ca;" oninput="syncInput('dex-sl','dex-d',cDex)"></div>
@@ -1352,7 +1377,7 @@ var DRUGS = [
       <div class="mix-custom-wrap" id="mix-custom-fent">
         <div class="mix-custom-row">
           <span class="mix-custom-label">약물량</span>
-          <input class="mix-custom-inp" type="number" id="mix-drug-fent" value="500" min="0.1" step="any" inputmode="decimal" oninput="updateCustomConc('fent',cFent)">
+          <input class="mix-custom-inp" type="number" id="mix-drug-fent" value="0.5" min="0.1" step="any" inputmode="decimal" oninput="updateCustomConc('fent',cFent)">
           <span class="mix-custom-unit">mg</span>
           <span class="mix-custom-unit" style="padding:0 4px;color:var(--muted2);">+</span>
           <span class="mix-custom-label">총 용량</span>
@@ -1360,7 +1385,7 @@ var DRUGS = [
           <span class="mix-custom-unit">mL</span>
           <input type="hidden" id="mix-unit-fent" value="mcg">
         </div>
-        <div class="mix-custom-result" id="mix-res-fent">= 10000.0 mcg/mL</div>
+        <div class="mix-custom-result" id="mix-res-fent">= 10.0 mcg/mL</div>
       </div>
     </div>
     <div class="slider-wrap"><input type="range" id="fent-sl" min="25" max="200" step="25" style="accent-color:#059669;" oninput="syncInput('fent-sl','fent-d',cFent)"></div>
@@ -1892,10 +1917,10 @@ var DRUGS = [
   color:'#b91c1c',
   name:'Heparin',
   nameKr:'헤파린 (UFH) · 체중기반 프로토콜',
-  sub:'25000U/250mL · 일반 12 / STEMI 18 U/kg/hr',
+  sub:'25000U/250mL · VTE 18 / ACS 12 U/kg/hr',
   badges:[['bd-red','🔴 항응고']],
   /* P0-1 A: 용량 메타 (현재값 DATA화·무회귀) */
-  dose:{ default:12, unit:'U/kg/hr', min:12, max:18, conc:100, concUnit:'U', mode:'wt_hr' },
+  dose:{ default:18, unit:'U/kg/hr', min:8, max:18, conc:100, concUnit:'U', mode:'wt_hr' },
   body:`
     <div class="info-row"><span class="ic">💉 25000U/250mL</span><span class="sep">=</span><span class="ic">농도 <b>100 U/mL</b></span></div>
     <div class="mix-panel">
@@ -1917,8 +1942,7 @@ var DRUGS = [
 
     <!-- 프로토콜 선택 -->
     <div class="hep-proto-row">
-      <button class="hep-proto-btn active" type="button" id="hep-proto-std" onclick="setHepProto('std')">일반 (VTE 등)</button>
-      <button class="hep-proto-btn" type="button" id="hep-proto-stemi" onclick="setHepProto('stemi')">STEMI</button>
+      ${HEP_PROTO.order.map(function(k){ return '<button class="hep-proto-btn'+(k===HEP_PROTO.def?' active':'')+'" type="button" id="hep-proto-'+k+'" onclick="setHepProto(\''+k+'\')">'+HEP_PROTO[k].label+'</button>'; }).join('')}
     </div>
 
     <!-- Loading dose 자동계산 -->
@@ -1927,7 +1951,7 @@ var DRUGS = [
     <div class="slider-wrap"><input type="range" id="hep-sl" min="3" max="20" step="1" style="accent-color:#b91c1c;" oninput="syncInput('hep-sl','hep-d',cHep)"></div>
     <div class="titration-row">
       <button class="tit-btn" type="button" onclick="titrate('hep-d','hep-sl',-1,cHep)">−</button>
-      <div class="tit-val-wrap"><input type="number" id="hep-d" value="12" min="1" max="30" step="1" inputmode="decimal" oninput="syncSlider('hep-d','hep-sl');cHep()"><span class="tit-unit">U/kg/hr</span></div>
+      <div class="tit-val-wrap"><input type="number" id="hep-d" value="18" min="1" max="30" step="1" inputmode="decimal" oninput="syncSlider('hep-d','hep-sl');cHep()"><span class="tit-unit">U/kg/hr</span></div>
       <button class="tit-btn" type="button" onclick="titrate('hep-d','hep-sl',1,cHep)">＋</button>
       <span class="tit-step">± 1</span>
       <div class="qbtns"><button class="qbtn" type="button" onclick="setDSlider('hep-d','hep-sl',12,cHep)">12</button><button class="qbtn" type="button" onclick="setDSlider('hep-d','hep-sl',18,cHep)">18</button></div>
@@ -1952,7 +1976,7 @@ var DRUGS = [
       <div class="hep-nomo-note">목표 치료 범위: <b>aPTT 60–94초</b> · 주입 6시간 후 및 용량 변경 후 6시간마다 aPTT 측정</div>
     </div>
 
-    <div class="ban-info"><span class="ban-icon">💡</span><span><b>일반</b>: 로딩 60 U/kg(max 5000) → 유지 12 U/kg/hr(max 1000 U/hr) · <b>STEMI</b>: 로딩 80 U/kg → 유지 18 U/kg/hr. 적응증·기관 프로토콜에 따라 상이하므로 반드시 확인.</span></div>
+    <div class="ban-info"><span class="ban-icon">💡</span><span>${HEP_PROTO.order.map(function(k){ var p=HEP_PROTO[k]; return '<b>'+p.label+'</b>: 로딩 '+p.bolusPerKg+' U/kg(최대 '+p.bolusMax.toLocaleString()+') → 유지 '+p.rate+' U/kg/hr'+(p.rateMaxUh?'(최대 '+p.rateMaxUh.toLocaleString()+' U/hr)':''); }).join(' · ')}. ${HEP_PROTO.note} <span style="color:var(--muted);">출처: ${HEP_PROTO.src}</span></span></div>
   `
 },
 {
@@ -2283,9 +2307,11 @@ function cPpi(){
   }
 }
 function cHep(){
-  var m=doseMeta('c-hep');
-  var d=parseFloat(document.getElementById('hep-d').value)||m.default;
-  renderBig('hep-res',d*bwt()/getConc('hep',m.conc,m.concUnit),d,m.min,m.max);
+  var m=doseMeta('c-hep'), P=hepP();
+  var d=parseFloat(document.getElementById('hep-d').value)||P.rate;
+  var hc=hepCalc(P,bwt(),d), uh=hc.uh, cap=hc.rateCapped, useUh=hc.uhUsed;
+  renderBig('hep-res',useUh/getConc('hep',m.conc,m.concUnit),d,P.range[0],P.range[1],null,
+    cap? d+' U/kg/hr × '+bwt()+'kg = '+Math.round(uh).toLocaleString()+' U/hr → <b>상한 '+P.rateMaxUh.toLocaleString()+' U/hr 적용</b>' : null);
   updHepLoad();
 }
 window.bicMixMode='central';
@@ -2719,30 +2745,33 @@ function ucFmt(n){
   if(n>=1) return n.toFixed(2);
   return n.toFixed(3);
 }
-var hepProto='std';
+var hepProto=HEP_PROTO.def;
+function hepP(){ return HEP_PROTO[hepProto]||HEP_PROTO[HEP_PROTO.def]; }
+/* 순수 계산(테스트 대상): 프로토콜·체중·유지속도(U/kg/hr) → 볼루스·시간당 단위 + 상한 적용 */
+function hepCalc(P, wt, rateUkgH){
+  var raw=P.bolusPerKg*wt, bolus=Math.round(Math.min(raw,P.bolusMax));
+  var uh=(rateUkgH!=null?rateUkgH:P.rate)*wt, capped=!!(P.rateMaxUh && uh>P.rateMaxUh);
+  return { bolus:bolus, bolusCapped:raw>P.bolusMax, uh:uh, uhUsed:capped?P.rateMaxUh:uh, rateCapped:capped };
+}
 function setHepProto(p){
+  if(p==='std') p='vte'; if(p==='stemi') p='acs';   /* 구버전 세션 호환 */
+  if(!HEP_PROTO[p]) return;
   hepProto=p;
-  var std=document.getElementById('hep-proto-std'), st=document.getElementById('hep-proto-stemi');
-  if(std)std.classList.toggle('active',p==='std');
-  if(st)st.classList.toggle('active',p==='stemi');
+  HEP_PROTO.order.forEach(function(k){ var b=document.getElementById('hep-proto-'+k); if(b) b.classList.toggle('active',k===p); });
   // 유지용량 기본값 자동 전환
   var di=document.getElementById('hep-d'), sl=document.getElementById('hep-sl');
-  if(di){di.value=(p==='stemi'?18:12); if(sl)sl.value=di.value;}
+  if(di){di.value=HEP_PROTO[p].rate; if(sl)sl.value=di.value;}
   cHep();
 }
 function updHepLoad(){
   var el=document.getElementById('hep-load'); if(!el)return;
-  var w=bwt();
+  var w=bwt(), P=hepP();
   var conc=getConc('hep',100,'U');  // U/mL (커스텀 mix 반영)
   function mlStr(units){ var ml=units/conc; return ' → <b>'+(ml<10?ml.toFixed(1):Math.round(ml))+' mL</b> <span style="color:var(--muted);">(@'+Math.round(conc)+' U/mL)</span>'; }
-  if(hepProto==='stemi'){
-    var ld=Math.round(80*w);
-    el.innerHTML='<b>STEMI 로딩:</b> 80 U/kg × '+w+'kg = <b>'+ld.toLocaleString()+' U</b>'+mlStr(ld)+' IV bolus';
-  } else {
-    var raw=60*w, ld=Math.min(raw,5000), capped=raw>5000;
-    el.innerHTML='<b>일반 로딩:</b> 60 U/kg × '+w+'kg = <b>'+Math.round(ld).toLocaleString()+' U</b>'+mlStr(Math.round(ld))+' IV bolus'
-      +(capped?' <span style="color:var(--orange);">(상한 5000 U)</span>':'');
-  }
+  var hc=hepCalc(P,w), ld=hc.bolus, capped=hc.bolusCapped;
+  el.innerHTML='<b>'+P.label+' 로딩:</b> '+P.bolusPerKg+' U/kg × '+w+'kg = <b>'+ld.toLocaleString()+' U</b>'+mlStr(ld)+' IV bolus'
+    +(capped?' <span style="color:var(--orange);">(상한 '+P.bolusMax.toLocaleString()+' U)</span>':'')
+    +'<div style="font-size:11px;color:var(--muted);margin-top:3px;">'+P.nomo+'</div>';
 }
 function cDopa(){
   var m=doseMeta('c-dopa');
@@ -4288,14 +4317,19 @@ var OSM_C = { naCoef:2, gluDiv:18, bunDiv:2.8, normalLow:275, normalHigh:295, ga
    출처: DMC/Surgical Critical Care/UMich ICU 전해질 프로토콜, KCl PI, Kruse 1990 */
 var K_REPLACE = {
   normalLow:3.5, normalHigh:5.0,
-  // 저K: level대별 KCl 총량(mEq)·분할·1회 주입시간. 표준 농도 20mEq/100mL
+  // 저K: level대별 KCl 총량(mEq)·분할. 희석·속도는 투여 경로(route)별 — 20 mEq/100 mL(200 mEq/L)은 중심정맥 농도
   low:[
-    {min:3.0, max:3.4, total:'KCl 20 mEq × 2회', each:'각 100mL NS에 희석, 1회 2시간', note:'총 40 mEq'},
-    {min:2.5, max:2.9, total:'KCl 20 mEq × 3회', each:'각 100mL NS에 희석, 1회 2시간', note:'총 60 mEq, 매시간 또는 종료 후 K 재측정'},
-    {min:0,   max:2.4, total:'KCl 20 mEq × 4회', each:'각 100mL NS에 희석, 1회 2시간', note:'총 80 mEq. 심전도 모니터, 종료 0.5-1h 후 K 측정, 주치의 연락'}
+    {min:3.0, max:3.4, total:'KCl 20 mEq × 2회', note:'총 40 mEq'},
+    {min:2.5, max:2.9, total:'KCl 20 mEq × 3회', note:'총 60 mEq, 매시간 또는 종료 후 K 재측정'},
+    {min:0,   max:2.4, total:'KCl 20 mEq × 4회', note:'총 80 mEq. 심전도 모니터, 종료 0.5-1h 후 K 측정, 주치의 연락'}
   ],
+  route:[
+    { id:'central', label:'중심정맥', concMeqL:200, maxRate:20, mix:'KCl 20 mEq + NS 100 mL (200 mEq/L)', time:'1회 1–2시간 · ≤20 mEq/hr · 10 mEq/hr 초과 시 ECG 모니터' },
+    { id:'periph',  label:'말초정맥', concMeqL:40, concAltMeqL:80, maxRate:10, mix:'KCl 20 mEq + NS 500 mL (40 mEq/L) — 원내 허용 시 250 mL (80 mEq/L)', time:'1회 ≥2시간 · ≤10 mEq/hr · 수분 제한 환자는 중심정맥' }
+  ],
+  periphConcNote:'말초 최대 농도는 기관마다 다름(40–80 mEq/L) — 원내 고위험약 기준 우선',
   carrier:'희석액은 NS 권장(D5W는 인슐린 매개 K 세포내이동으로 일시적 악화 가능)',
-  rateGuard:{ periphMax:10, centralMax:20, periphConc:40, critMax:40 },
+  rateGuard:{ periphMax:10, centralMax:20, periphConc:40, periphConcAltMax:80, critMax:40 },
   pearl:'Mg 동반저하 시 K 교정 불응 → Mg 먼저 보충. 신부전·핍뇨 시 감속·재측정 강화.',
   critical:'K<2.0 + 심전도변화/마비: 중심정맥 최대 40 mEq/hr(24h ≤400), 지속 심전도 모니터 필수(전문의 판단).'
 };
@@ -4418,11 +4452,11 @@ function calcKCorr(){
     html='<div class="k-band k-low">저칼륨혈증 (K '+k.toFixed(1)+' mEq/L)</div>'
       +'<div class="rx-box"><div class="rx-title">💉 보충 예시</div>'
       +'<div class="rx-line"><b>'+band.total+'</b></div>'
-      +'<div class="rx-line">· '+band.each+'</div>'
+      +K_REPLACE.route.map(function(r){ return '<div class="rx-line">· <b>'+r.label+'</b>: '+r.mix+' — '+r.time+'</div>'; }).join('')
       +'<div class="rx-line rx-note">'+band.note+'</div>'
       +'<div class="rx-line rx-note">희석액: '+K_REPLACE.carrier+'</div></div>'
       +'<div class="k-rate-guard"><b>속도·농도 한계</b><br>'
-      +'· 말초: ≤'+K_REPLACE.rateGuard.periphMax+' mEq/hr · 농도 ≤'+K_REPLACE.rateGuard.periphConc+' mEq/L (정맥염)<br>'
+      +'· 말초: ≤'+K_REPLACE.rateGuard.periphMax+' mEq/hr · '+K_REPLACE.periphConcNote+'<br>'
       +'· 중심(ECG 모니터): ≤'+K_REPLACE.rateGuard.centralMax+' mEq/hr</div>'
       +'<div class="elyte-flag-note">⚑ '+K_REPLACE.pearl+'</div>'
       +'<div class="elyte-flag-warn">🚨 '+K_REPLACE.critical+'</div>';

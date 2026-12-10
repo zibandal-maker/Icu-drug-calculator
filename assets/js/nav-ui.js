@@ -44,8 +44,11 @@ var NavUI = (function (R) {
     return urlFor(it);
   }
   function homeUrl() { return (ROOT_URL || location).href; }
+  /* 브라우저(Chrome·TWA)는 '사용자 활성화' 없이 쌓은 기록을 뒤로가기에서 건너뜀 → 그 순간에만 top을 쌓는다.
+     활성화 이벤트: 터치는 touchend/pointerup(손가락을 뗄 때), 마우스는 pointerdown, 키보드 keydown. (touchstart·pointerdown(터치)는 해당 안 됨) */
+  function activated() { var ua = navigator.userActivation; return !ua || ua.isActive; }
   function ensureTop() {
-    if (H.mode !== 'home' || hist.top) return;
+    if (H.mode !== 'home' || hist.top || !activated()) return;
     try { history.pushState({ nav: 'top', tab: state.tab }, '', location.href); hist.top = true; } catch (e) {}
   }
   function recordRoute(tab) {
@@ -82,7 +85,7 @@ var NavUI = (function (R) {
     if (H.mode === 'home') {
       try { history.replaceState({ nav: 'base', tab: state.tab }, '', location.href); } catch (e) {}
       var arm = function () { ensureTop(); };
-      ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) { document.addEventListener(t, arm, { capture: true, passive: true }); });
+      (H.armEvents || ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']).forEach(function (t) { document.addEventListener(t, arm, { capture: true, passive: true }); });
     }
     window.addEventListener('popstate', onPop);
   }
@@ -97,15 +100,16 @@ var NavUI = (function (R) {
     var p = window.PatientExt ? PatientExt.get() : null;
     var cr = p && p.crcl ? ' · CrCl ' + Math.round(p.crcl.value) : '';
     var rr = p && p.rrt && p.rrt !== 'none' ? ' · ' + p.rrt.toUpperCase() : '';
-    return '👤 ' + ((n && n.trim()) || (s && s.name) || ch.fallbackName) + ' · ' + (w || '—') + ' ' + ch.unit + cr + rr + '  ▾ 펼치기';
+    return '<span class="pt-mini-tx">👤 ' + escH((n && n.trim()) || (s && s.name) || ch.fallbackName) + ' · ' + escH(w || '—') + ' ' + escH(ch.unit) + cr + rr + '</span><span class="pt-mini-act">' + escH(ch.action || '▾ 펼치기') + '</span>';
   }
+  function escH(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function setCollapsed(on) {
     if (!sc.bar || on === sc.collapsed) return;
     sc.collapsed = on;
     if (on) {
       var off = sc.nav.offsetTop - 2;          /* 메뉴 위쪽(환자 정보) 높이만큼 위로 밀어 올림 — 레이아웃 높이는 그대로라 화면이 튀지 않음 */
       sc.bar.style.top = (-off) + 'px';
-      sc.chip.textContent = chipText();
+      sc.chip.innerHTML = chipText();
     } else {
       sc.bar.style.top = '';
     }
@@ -122,17 +126,33 @@ var NavUI = (function (R) {
     if (sc.lock) return;
     var y = window.scrollY || 0;
     if (!sc.mq || !sc.mq.matches) { setCollapsed(false); sc.lastY = y; return; }
-    if (y < SC.minScroll || keepOpen()) { setCollapsed(false); sc.lastY = y; return; }
+    if (keepOpen()) { setCollapsed(false); sc.lastY = y; return; }
+    if (SC.expandOn === 'top') {
+      /* 위로 스크롤해도 펼치지 않음(펼쳐지는 바가 보던 내용을 덮어 시점이 바뀌는 문제) →
+         바가 원래 자리로 돌아오는 맨 위에서만 펼침. 중간에서는 슬림바(▾ 펼치기)로 수동 */
+      if (y <= naturalTop() + (SC.expandSlack || 0)) { setCollapsed(false); sc.lastY = y; return; }
+      var d1 = y - sc.lastY;
+      if (Math.abs(d1) < SC.delta) return;
+      if (d1 > 0 && y >= SC.minScroll) setCollapsed(true);
+      sc.lastY = y; return;
+    }
+    if (y < SC.minScroll) { setCollapsed(false); sc.lastY = y; return; }
     var d = y - sc.lastY;
     if (Math.abs(d) < SC.delta) return;
     setCollapsed(d > 0);
     sc.lastY = y;
+  }
+  function naturalTop() {   /* 바가 고정되기 시작하는 스크롤 위치 (= 바 바로 앞 기준점의 문서상 위치) */
+    if (!sc.anchor) return 0;
+    return sc.anchor.getBoundingClientRect().top + (window.scrollY || 0);
   }
   function initStickyCollapse() {
     if (!SC.enabled) return;
     sc.bar = $(SC.barId); sc.nav = $(SC.navId);
     if (!sc.bar || !sc.nav) return;
     sc.mq = window.matchMedia ? window.matchMedia(SC.media) : null;
+    sc.anchor = document.createElement('div'); sc.anchor.setAttribute('aria-hidden', 'true'); sc.anchor.style.height = '0';
+    sc.bar.parentNode.insertBefore(sc.anchor, sc.bar);
     sc.chip = document.createElement('button');
     sc.chip.type = 'button'; sc.chip.className = 'pt-mini'; sc.chip.hidden = true;
     sc.chip.setAttribute('aria-label', '환자 정보 펼치기');
@@ -398,7 +418,7 @@ var NavUI = (function (R) {
     if (mobile && abs - full - 8 > SC.minScroll) {
       /* 모바일: 이동하는 동안 환자줄 숨김 고정(위로 스크롤돼도 다시 펼쳐져 대상을 가리지 않게) */
       sc.lock = true; setCollapsed(true);
-      y = abs - ($('gnav') ? $('gnav').offsetHeight : 0) - (sc.chip ? 26 : 0) - 16;
+      y = abs - ($('gnav') ? $('gnav').offsetHeight : 0) - (sc.chip ? (sc.chip.offsetHeight || 30) : 0) - 16;
       clearTimeout(sc.lockT); sc.lockT = setTimeout(function () { sc.lock = false; sc.lastY = window.scrollY || 0; }, 900);
     } else {
       if (mobile) setCollapsed(false);
@@ -425,6 +445,36 @@ var NavUI = (function (R) {
     }, 30);
   }
 
+  /* ───────── 맨 위로 (scrollTop) ───────── */
+  var ST = C.scrollTop || {}, fab = null;
+  function toTop() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  function retapTop(btn) {   /* 지금 보고 있는 화면의 메뉴를 다시 누름 + 아래로 내려가 있음 → 맨 위로 */
+    if (!ST.retapActive || state.sheet || !btn.classList.contains('on')) return false;
+    if ((window.scrollY || 0) < (ST.retapMinScroll || 0)) return false;
+    toTop(); return true;
+  }
+  function typing() { var ae = document.activeElement; return !!(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'radio' && ae.type !== 'button'); }
+  function updateFab() {
+    if (!fab) return;
+    var F = ST.fab, show = (window.scrollY || 0) > (window.innerHeight || 600) * (F.showAfter || 2) && !(F.hideWhileTyping && typing()) && !state.sheet;
+    if (show === !fab.hidden) return;
+    fab.hidden = !show;
+  }
+  function initFab() {
+    var F = ST.fab; if (!F || !F.enabled) return;
+    fab = document.createElement('button');
+    fab.type = 'button'; fab.className = 'ntop'; fab.hidden = true;
+    fab.setAttribute('aria-label', F.label); fab.title = F.label; fab.textContent = F.icon;
+    fab.addEventListener('click', function () { fab.blur(); toTop(); });
+    document.body.appendChild(fab);
+    window.addEventListener('scroll', updateFab, { passive: true });
+    window.addEventListener('resize', updateFab);
+    document.addEventListener('focusin', updateFab); document.addEventListener('focusout', function () { setTimeout(updateFab, 0); });
+  }
+
   /* ───────── 바인딩 ───────── */
   function bind() {
     document.addEventListener('click', function (ev) {
@@ -432,6 +482,7 @@ var NavUI = (function (R) {
       if (!t || !t.closest) return;
       var gb = t.closest('.gnav-btn[data-group]');
       if (gb) {
+        if (retapTop(gb)) { ev.preventDefault(); return; }
         if (gb.hasAttribute('data-direct')) { ev.preventDefault(); go(gb.getAttribute('data-direct')); return; }
         openSheet(gb.getAttribute('data-group')); return;
       }
@@ -461,6 +512,7 @@ var NavUI = (function (R) {
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, { passive: true });
     initHistory();
+    initFab();
   }
 
   /* 설정된 접힘 영역을 기본 펼침 (details → open, 그 외 → expanders 규칙).
