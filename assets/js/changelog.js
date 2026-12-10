@@ -9,6 +9,11 @@ var CHANGELOG = {
   maxShow: 2,
   delayMs: 500,
   entries: [
+    { version: '4.0.2', date: '2026-12', headline: '환자 전환 오류 수정',
+      items: [
+        { icon: '👥', key: true, text: '새 환자를 추가하거나 다른 환자로 바꿀 때 이전 환자의 나이·Cr·전해질·ABGA·환기 값이 남아 새 체중으로 다시 계산되던 오류를 수정했습니다. 이제 저장되지 않은 측정값은 빈칸으로 시작합니다.' },
+        { icon: '📏', text: '키를 입력하지 않으면 IBW를 170 cm로 가정해 계산하지 않고 입력을 요청합니다.' }
+      ] },
     { version: '4.0.1', date: '2026-12', headline: '안전 점검 수정',
       items: [
         { icon: '🩸', key: true, text: 'Heparin: 적응증별 초기 용량을 바로잡았습니다 — VTE 80 U/kg → 18 U/kg/hr, ACS 60 U/kg(최대 4,000) → 12 U/kg/hr(최대 1,000 U/hr). 원내 노모그램이 있으면 그 기준 우선.' },

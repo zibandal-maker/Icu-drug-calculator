@@ -78,7 +78,7 @@ var PatientExt = (function (P) {
 
   /* 환자 정보 → 기존 계산기 */
   function pushToCalculators(changedKey) {
-    var S = P.sync, r = get(); syncing = true;
+    var S = P.sync, r = get(), prevSync = syncing; syncing = true;   /* 중첩 호출에도 바깥 상태 유지 */
     try {
       S.inputs.forEach(function (m) { if (changedKey && changedKey !== m.key) return; if (r[m.key] != null) m.ids.forEach(function (id) { setVal(id, r[m.key]); }); });
       if (r.sex && (!changedKey || changedKey === 'sex')) {
@@ -87,7 +87,7 @@ var PatientExt = (function (P) {
       }
       if (r.height != null && $('ibw-height-sl')) $('ibw-height-sl').value = r.height;
       S.after.forEach(function (fn) { if (typeof window[fn] === 'function') try { window[fn](); } catch (e) {} });
-    } finally { syncing = false; }
+    } finally { syncing = prevSync; }
   }
   /* 기존 계산기에서 직접 수정 → 환자 정보 */
   function pullFromCalculators() {
@@ -125,7 +125,7 @@ var PatientExt = (function (P) {
     subs.forEach(function (fn) { try { fn(r); } catch (e) {} });
   }
   function bind() {
-    P.fields.forEach(function (f) { $(f.id).addEventListener('input', function () { changed(f.key); }); });
+    P.fields.forEach(function (f) { $(f.id).addEventListener('input', function () { if (syncing) return; changed(f.key); }); });
     [P.sex, P.rrt].forEach(function (g) {
       document.querySelector('[data-seg="' + g.id + '"]').addEventListener('click', function (ev) {
         var b = ev.target.closest('button'); if (!b) return;
@@ -142,7 +142,9 @@ var PatientExt = (function (P) {
     /* 환자(세션) 전환 시 해당 환자 값으로 */
     var origApply = window.applySession;
     if (typeof origApply === 'function') window.applySession = function () {
-      var r = origApply.apply(this, arguments);
+      /* 전환 중 계산기 입력 복원·재계산이 환자 정보로 역류하지 않게 (이전 환자/예시값 혼입 방지) */
+      var r; syncing = true;
+      try { r = origApply.apply(this, arguments); } finally { syncing = false; }
       restoreFromSession();   /* 새 환자 정보 먼저 복원 → 그 다음 모듈 초기화(새 값으로 자동 채움) */
       switchSubs.forEach(function (fn) { try { fn(); } catch (e) {} });
       return r;

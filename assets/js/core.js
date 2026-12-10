@@ -3026,7 +3026,13 @@ function calcIBW(heightCm, sex){
   return sex==='male' ? 50 + 2.3*inches : 45.5 + 2.3*inches;
 }
 function cIBW(){
-  var h = parseFloat(document.getElementById('ibw-height').value)||170;
+  var h = parseFloat(document.getElementById('ibw-height').value);
+  if(!h){   /* 키 미입력: 170 cm 가정으로 조용히 계산하지 않음 */
+    var r0=document.getElementById('ibw-result'); if(r0) r0.textContent='—';
+    var f0=document.getElementById('ibw-formula'); if(f0) f0.innerHTML='<span style="color:var(--orange);font-weight:700;">키를 입력하면 IBW(PBW)와 목표 일회호흡량을 계산합니다</span>';
+    ['ibw-compare','ibw-compare-badge','tv-tbody','tv-note'].forEach(function(id){ var e=document.getElementById(id); if(e) e.innerHTML=''; });
+    return;
+  }
   var sl = document.getElementById('ibw-height-sl');
   if(sl) sl.value = h;
 
@@ -3614,6 +3620,36 @@ function loadSess(){
   try{var a=localStorage.getItem('icu_asid');if(a)ACTIVE_SID=a;}catch(e){}
 }
 
+/* ── 환자별 상태 정의 (단일 소스) ──
+   inputs : 환자마다 따로 저장·복원되는 숫자 입력 전체
+   extra  : 숫자 입력이 아닌 환자값 (hidden·select) — setter가 있으면 복원 후 호출해 버튼 표시까지 맞춤
+   vars   : 전역 변수에 든 환자값 — get/set 함수 이름, 기본값
+   전환 규칙: ① 모든 환자값을 기본값으로 비움 → ② 그 환자에 저장된 값만 덮어씀 → ③ 바뀐 입력만 다시 계산 */
+var PATIENT_STATE = {
+  inputs:'input[type="number"][id],input[type="range"][id]',
+  extra:[ {id:'crcl-sex', setter:'setCrclSex', def:'M'}, {id:'na-sex'}, {id:'na-fluid'}, {id:'abg-chron'}, {id:'fluid-humid'} ],   /* hidden은 value가 기본값까지 바꾸므로 def 명시 */
+  vars:[ {key:'$ibwSex', get:function(){ return typeof ibwSex!=='undefined'?ibwSex:null; }, setter:'setSex', def:'male'} ],
+  /* 환자 측정값(검사·활력·환기·키) — 저장값 없으면 '예시값'이 아니라 빈칸 (예시값으로 계산된 결과가 새 환자 것처럼 보이지 않게).
+     약물 희석·처방 설정값(mix-*, *-d, CRRT 처방 등)은 기존 기본값 유지 */
+  blankOnNew:[ 'na-cur','na-target','cca-','crcl-age','crcl-scr','osm-','k-cur','mg-cur','phos-cur',
+               'abg-','vs-','vent-','v2-','ibw-height','crrt-hct','crrt-k','crrt-p','crrt-postica','crrt-sysica','crrt-totalca',
+               'fluid-temp','fluid-tv','fluid-rr' ]
+};
+function blankOnNew(id){ return PATIENT_STATE.blankOnNew.some(function(p){ return p.slice(-1)==='-' ? id.indexOf(p)===0 : id===p; }); }
+/* 순수 함수(테스트 대상): 저장값 있으면 저장값, 없으면 기본값 */
+var SESS_READY=false;   /* 부팅 완료 후 true — 그 뒤의 환자 전환에서만 입력 재계산 신호를 보냄 */
+function restoreValue(saved, key, def){ return (saved && Object.prototype.hasOwnProperty.call(saved,key) && saved[key]!=null) ? String(saved[key]) : String(def==null?'':def); }
+function defaultOfEl(el){
+  var ex=PATIENT_STATE.extra.filter(function(x){ return x.id===el.id && 'def' in x; })[0]; if(ex) return ex.def;
+  if(el.tagName==='INPUT' && el.type==='number' && blankOnNew(el.id)) return '';
+  if(el.tagName==='SELECT'){ for(var i=0;i<el.options.length;i++) if(el.options[i].defaultSelected) return el.options[i].value; return el.options.length?el.options[0].value:''; }
+  return el.defaultValue;
+}
+function patientEls(){
+  var list=Array.prototype.slice.call(document.querySelectorAll(PATIENT_STATE.inputs));
+  PATIENT_STATE.extra.forEach(function(x){ var el=document.getElementById(x.id); if(el) list.push(el); });
+  return list.filter(function(el){ return el.id && el.id!=='bwt'; });
+}
 function snapSession(){
   var s=activeSess();if(!s)return;
   var ne=document.getElementById('ptName');
@@ -3621,8 +3657,8 @@ function snapSession(){
   if(ne)s.name=ne.value.trim()||s.name;
   if(be)s.weight=parseFloat(be.value)||s.weight;
   s.doses=s.doses||{};
-  var inputs=document.querySelectorAll('input[type="number"][id],input[type="range"][id]');
-  for(var i=0;i<inputs.length;i++){if(inputs[i].id)s.doses[inputs[i].id]=inputs[i].value;}
+  patientEls().forEach(function(el){ s.doses[el.id]=el.value; });
+  PATIENT_STATE.vars.forEach(function(v){ var x=v.get(); if(x!=null) s.doses[v.key]=x; });
   s.active=s.active||[];
   var togs=document.querySelectorAll('[id^="tog-"]');
   s.active=[];
@@ -3643,7 +3679,13 @@ function applySession(sid){
   var ne=document.getElementById('ptName');var be=document.getElementById('bwt');
   if(ne)ne.value=s.name;
   if(be)be.value=s.weight;
-  if(s.doses){for(var k in s.doses){var el=document.getElementById(k);if(el)el.value=s.doses[k];}}
+  /* ①+② 비우고 → 이 환자 저장값만 복원 (예전: 저장값만 덮어써서 새 환자에 이전 환자 값이 남음) */
+  var changedEls=[];
+  patientEls().forEach(function(el){
+    var v=restoreValue(s.doses, el.id, defaultOfEl(el));
+    if(el.value!==v){ el.value=v; changedEls.push(el); }
+  });
+  PATIENT_STATE.vars.forEach(function(v){ var x=restoreValue(s.doses, v.key, v.def); if(typeof window[v.setter]==='function') try{ window[v.setter](x); }catch(e){} });
   var slPairs=[['norepi-d','norepi-sl'],['epi-d','epi-sl'],['dobu-d','dobu-sl'],['dopa-d','dopa-sl'],
     ['esmo-d','esmo-sl'],['dex-d','dex-sl'],['midaz-d','midaz-sl'],['ultiva-d','ultiva-sl'],
     ['bec-d','bec-sl'],['lasix-d','lasix-sl'],['prop-d','prop-sl'],['pento-d','pento-sl'],['fent-d','fent-sl']];
@@ -3654,6 +3696,11 @@ function applySession(sid){
     var cid=allTogs[i].id.replace('tog-','');
     setTogUI(cid,s.active&&s.active.indexOf(cid)>=0);
   }
+  /* ③ 값이 바뀐 입력만 다시 계산 (비워진 입력은 각 계산기가 결과를 지움) */
+  PATIENT_STATE.extra.forEach(function(x){ var el=document.getElementById(x.id); if(el && x.setter && typeof window[x.setter]==='function') try{ window[x.setter](el.value); }catch(e){} });
+  /* 슬라이더(range)는 숫자 입력의 거울 → 재계산 신호에서 제외 (빈 숫자칸을 슬라이더 기본값으로 덮어쓰지 않게) */
+  if(!SESS_READY) return;   /* 부팅 중: 뒤쪽 모듈(CRRT 등)이 아직 정의 전 → 부팅 루틴의 updateAll·init이 계산 */
+  changedEls.forEach(function(el){ if(el.type==='range') return; try{ el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true})); }catch(e){} });
 }
 
 function renderSessBar(){
@@ -4201,6 +4248,7 @@ function initSessions(){
     updateAll();   // v3.20 버그수정: 저장 용량 복원 후 재계산(기존엔 입력값≠표시 mL/hr)
   }
   renderSessBar();renderActiveDrugs();updActBtn();
+  setTimeout(function(){ SESS_READY=true; },0);
   loadFav();
   loadCustomDrugs();renderCustomDrugs();
 }
