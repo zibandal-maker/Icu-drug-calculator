@@ -15,7 +15,11 @@
       titleSuffix: ' | ICU 약물 계산기',
       themeColor: '#3a5fc8',
       lang: 'ko',
-      googleVerification: '860d075650487ad0'
+      googleVerification: '860d075650487ad0',
+      /* 검색엔진 소유 확인 메타 (prod 빌드에만 삽입) — 추가 = 한 줄 */
+      siteVerification: [
+        { name: 'naver-site-verification', content: '71f9e0c0ec3082d7b6022017adc5dd68d3ee64aa' }
+      ]
     },
     /* 상단 메뉴 바 — 순서 = 표시 순서. 항목 1개 그룹은 팝업 없이 바로 이동(directIfSingle) */
     groups: [
