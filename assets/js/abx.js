@@ -39,7 +39,7 @@ var AbxUI = (function (D) {
       return { label: RRT_LABEL[p.rrt] + (drug[p.rrt] ? '' : '(HD 준용)'), dose: v || '자료 없음 — 원내 약제부 확인', kind: 'rrt' };
     }
     var b = bandFor(drug, p.crclUse ? p.crclUse.value : null);
-    if (b) return { label: 'CrCl ' + b.lbl, dose: b.dose, kind: 'renal', band: b };
+    if (b) return { label: 'CrCl ' + b.lbl + (p.aki ? ' · 참고(AKI)' : ''), dose: b.dose, kind: 'renal', band: b };
     return { label: '신기능 미입력', dose: drug.std, kind: 'std' };
   }
 
@@ -48,6 +48,7 @@ var AbxUI = (function (D) {
     var crTxt = c ? '<b class="abx-crcl">' + Math.round(c.value) + '</b> <small>' + esc(c.method) + '</small>' : '<span class="abx-miss">미입력</span>';
     var rrt = p.rrt && p.rrt !== 'none' ? '<span class="abx-rrt">' + RRT_LABEL[p.rrt] + ' 중 — 신대체 용량 우선</span>' : '';
     var arc = c && c.value > D.arcThreshold ? '<span class="abx-arc">⚡ ARC(CrCl &gt;' + D.arcThreshold + ') — β-lactam 연장/지속주입·고용량 고려</span>' : '';
+    if (p.aki) arc += '<span class="abx-aki" style="display:block;color:var(--orange);font-size:11.5px;font-weight:600;margin-top:4px;">⚠️ AKI·Cr 변동 중: CG CrCl은 Cr이 안정 상태라는 가정입니다. 악화기에는 실제 GFR을 과대, 회복기에는 과소 추정합니다. 자동 용량 구간은 참고만 하고 소변량·Cr 추세·TDM으로 다시 판단하세요. 필요하면 \'CrCl 직접\' 칸에 입력하세요.</span>';
     var miss = (!p.crcl && p.missing && p.missing.length) ? '<button type="button" class="abx-ptbtn" data-abx-pt>' + esc(p.missing.join('·')) + ' 입력 → CrCl 자동 ▸</button>' : '<button type="button" class="abx-ptbtn ghost" data-abx-pt>환자 정보 수정</button>';
     return '<div class="abx-hd">' +
       '<div class="abx-pt">체중 <b>' + (p.wt || '—') + '</b> kg · CrCl ' + crTxt + ' ' + miss + '</div>' +
@@ -136,8 +137,8 @@ var AbxUI = (function (D) {
     var p = patient(); var tmp = document.createElement('div'); tmp.innerHTML = headerHtml(p);
     host.querySelector('.abx-pt').innerHTML = tmp.querySelector('.abx-pt').innerHTML;
     var pt2 = host.querySelector('.abx-pt2'), t2 = tmp.querySelector('.abx-pt2');
-    Array.prototype.slice.call(pt2.querySelectorAll('.abx-rrt,.abx-arc')).forEach(function (e) { e.remove(); });
-    Array.prototype.slice.call(t2.querySelectorAll('.abx-rrt,.abx-arc')).forEach(function (e) { pt2.appendChild(e); });
+    Array.prototype.slice.call(pt2.querySelectorAll('.abx-rrt,.abx-arc,.abx-aki')).forEach(function (e) { e.remove(); });
+    Array.prototype.slice.call(t2.querySelectorAll('.abx-rrt,.abx-arc,.abx-aki')).forEach(function (e) { pt2.appendChild(e); });
   }
   function render() { if (!$('tab-abx')) return; if (!$('abx-list')) header(); else refreshHeaderText(); list(); }
 
