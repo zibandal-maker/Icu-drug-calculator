@@ -32,11 +32,21 @@ var PatientExt = (function (P) {
         * Math.pow(Math.max(r.scr / p.kappa, 1), RENAL_EQ.ckdepi.expLow) * Math.pow(RENAL_EQ.ckdepi.ageCoef, r.age) * p.sexCoef;
       r.arc = r.crcl.value > RENAL_EQ.arc.threshold;
     }
+    r.aki = akiFlag();
     r.missing = []
       .concat(r.age ? [] : ['나이']).concat(r.scr ? [] : ['Cr']).concat(r.sex ? [] : ['성별']).concat(r.height ? [] : ['키']);
     return r;
   }
 
+  /* AKI 표시 = Daily Check 'aki' 상태 토글 (환자 세션별 저장값). Cr 비정상상태에서 CG·eGFR 추정치는 부정확 */
+  function akiFlag() {
+    try {
+      var key = (typeof CARE_DATA !== 'undefined' && CARE_DATA.storageKey) || 'icucalc-care';
+      var s = (typeof activeSess === 'function') ? activeSess() : null;
+      var p = (JSON.parse(localStorage.getItem(key)) || {})[s ? String(s.id) : 'default'];
+      return !!(p && p.flags && p.flags.aki);
+    } catch (e) { return false; }
+  }
   function fmt(v, d) { return v == null ? '—' : (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toString(); }
   function summaryHtml(r) {
     r = r || get();
@@ -44,7 +54,7 @@ var PatientExt = (function (P) {
     if (r.ibw) parts.push('IBW <b>' + fmt(r.ibw, 1) + '</b>');
     if (r.obese) parts.push('AdjBW <b>' + fmt(r.adjbw, 1) + '</b>');
     if (r.bsa) parts.push('BSA <b>' + fmt(r.bsa, 2) + '</b>');
-    if (r.crcl) parts.push('CrCl <b class="ptx-key">' + fmt(r.crcl.value, 0) + '</b> <small>' + r.crcl.method + '</small>');
+    if (r.crcl) parts.push('CrCl <b class="ptx-key">' + fmt(r.crcl.value, 0) + '</b> <small>' + r.crcl.method + '</small>' + (r.aki ? ' <b style="color:var(--orange);">⚠️ AKI: 추정치 부정확</b>' : ''));
     if (r.egfr) parts.push('eGFR <b>' + fmt(r.egfr, 0) + '</b>');
     if (r.rrt !== 'none') parts.push('<b class="ptx-rrt">' + P.rrt.options.filter(function (o) { return o.code === r.rrt; })[0].label + '</b>');
     var miss = r.missing.length ? '<span class="ptx-miss">' + r.missing.join('·') + ' 입력 시 자동 계산</span>' : '';
@@ -172,7 +182,8 @@ var PatientExt = (function (P) {
   function init() { render(); if (!$('pt-detail')) return; bind(); restoreFromSession(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
-  return { get: get, summaryHtml: summaryHtml, onChange: function (fn) { subs.push(fn); }, onSwitch: function (fn) { switchSubs.push(fn); }, open: function () {
+  function refresh() { var r = get(); var sum = $('ptx-sum'); if (sum) sum.innerHTML = summaryHtml(r); subs.forEach(function (fn) { try { fn(r); } catch (e) {} }); }
+  return { get: get, summaryHtml: summaryHtml, refresh: refresh, onChange: function (fn) { subs.push(fn); }, onSwitch: function (fn) { switchSubs.push(fn); }, open: function () {
     var w = $(P.containerAfterId); if (w && w.style.display === 'none' && typeof window.togPtPanel === 'function') window.togPtPanel();
     if (window.NavUI && NavUI.setCollapsed) NavUI.setCollapsed(false);
     window.scrollTo(0, 0); var f = $(P.fields[0].id); if (f) f.focus();

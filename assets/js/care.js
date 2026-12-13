@@ -103,9 +103,15 @@ var CareUI = (function (D) {
     return '<details class="cd-fwrap"' + (open ? ' open' : '') + '><summary><span class="cd-fl">환자 상태</span><span class="cd-fsum">' + sum + '</span><span class="cd-fed" aria-hidden="true"></span></summary>' +
       '<div class="cd-flags" role="group" aria-label="환자 상태">' + flagsHtml(st, F) + '</div></details>';
   }
+  function usesCrcl(it) {
+    var refs = function (w) { return w && w !== 'always' ? [].concat(w.any || [], w.all || [], w.none || []) : []; };
+    return [it.when, it.hold && it.hold.when].concat((it.pick || []).map(function (p) { return p.when; }), (it.pick2 || []).map(function (p) { return p.when; }))
+      .some(function (w) { return refs(w).some(function (r) { return /^crcl/.test(r); }); });
+  }
   function itemHtml(it, lv, F, st, pt, chk) {
     var hold = it.hold && match(it.hold.when, F);
     var body = '';
+    if (F.aki && usesCrcl(it)) body += '<div class="cd-pit">⚠ AKI 표시 중: CrCl 추정 부정확 — Cr 추세·소변량으로 재판단</div>';
     if (hold) body += '<div class="cd-hold">⛔ ' + esc(it.hold.text) + '</div>';
     if (!hold) body += pickHtml(first(it.pick, F), pt);
     body += pickHtml(first(it.pick2, F), pt);
@@ -170,7 +176,7 @@ var CareUI = (function (D) {
         fOpen = true;
         var s2 = pState(), k = f.getAttribute('data-cd-flag'); s2.flags[k] = !s2.flags[k];
         if (s2.flags[k] && D.flags.some(function (x) { return x.id === k && x.date; }) && !s2.dates[k]) s2.dates[k] = today();
-        save(s2); render(); return;
+        save(s2); render(); if (window.PatientExt && PatientExt.refresh) PatientExt.refresh(); return;
       }
       var g = ev.target.closest('[data-cd-go]');
       if (g && window.NavUI) NavUI.go(g.getAttribute('data-cd-go'));

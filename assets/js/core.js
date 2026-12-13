@@ -651,7 +651,7 @@ function calcVasoCustom(){
       +'<td style="font-family:var(--mono);font-weight:700;padding:8px 12px;">'+d.dose+' <span style="font-size:11px;color:var(--muted);font-weight:400;">u/min</span></td>'
       +'<td style="text-align:center;font-family:var(--mono);font-weight:800;font-size:16px;color:'+rc+';padding:8px 12px;">'+rate+' <span style="font-size:11px;font-weight:400;color:var(--muted);">mL/hr</span></td>'
       +'<td style="text-align:center;padding:8px 12px;">'+badge+'</td>'
-      +'<td style="text-align:right;font-size:11px;color:var(--muted);padding:8px 12px;">'+(d.salvage?'허혈위험':d.warn?'SSC상한':'SSC권장')+'</td></tr>';
+      +'<td style="text-align:right;font-size:11px;color:var(--muted);padding:8px 12px;">'+(d.salvage?'허혈위험':d.warn?'통상 상한':'통상 범위')+'</td></tr>';
   }
   // 농도 표시 업데이트
   var info = document.querySelector('.vaso-info-row');
@@ -843,12 +843,11 @@ var DRUGS = [
   sub:'0.025–3 mcg/kg/min · 3가지 세팅',
   badges:[['bd-red','🔴 1st Line']],
   /* P0-1: 용량 메타 — DATA 단일소스 (농도세팅과 무관한 임상 상한·다단계 임계)
-     근거: SSC 2021, SCCM(0.01–3), StatPearls, ACEP Refractory Shock 2025, Martin/PulmCrit */
+     근거: SSC 2026(스테로이드 시작 NE ≥0.25 ≥4h), SSC 2021(Vasopressin 시점·용량), SCCM(0.01–3), StatPearls, ACEP Refractory Shock 2025, Martin/PulmCrit */
   dose:{
     default:0.1, unit:'mcg/kg/min', min:0.025, max:1.0, nearFactor:0.85,
     thresholds:[
-      { at:0.25, level:'info',    msg:'2차 승압제(Vasopressin 0.03 u/min) 추가 고려 · 난치성쇼크 정의(≥4h)', src:'ssc2021' },
-      { at:0.5,  level:'caution', msg:'스테로이드(hydrocortisone) 추가 고려 · 난치성쇼크 영역', src:'ssc2021,sccm' },
+      { at:0.25, level:'caution', msg:'≥4시간 지속 시 hydrocortisone 200 mg/일(50 mg q6h 또는 지속주입) 추가 고려 (SSC 2026) · Vasopressin 0.03 u/min 추가 고려 (SSC 2021·실무, 2026은 시점·용량 미명시)', src:'ssc2026,ssc2021' },
       { at:1.0,  level:'danger',  msg:'고용량 — ICU 사망률 급증(관찰 ~90%). 원인 재평가·다약제 병용', src:'martin,pulmcrit' }
     ]
   },
@@ -922,7 +921,7 @@ var DRUGS = [
         <tbody id="vaso-tb"></tbody>
       </table>
     </div>
-    <div class="ban ban-salvage"><span class="ban-icon">⚠️</span><span><b>SALVAGE ONLY (0.04 u/min)</b>: SSC 2021 권장 상한 0.03 u/min. 난치성 쇼크 한시적 사용만.</span></div>
+    <div class="ban ban-salvage"><span class="ban-icon">⚠️</span><span><b>SALVAGE ONLY (0.04 u/min)</b>: 통상 상한 0.03 u/min (SSC 2021 기준, 2026은 용량 미명시). 난치성 쇼크 한시적 사용만.</span></div>
     <div class="ban ban-info" style="margin-top:4px;"><span class="ban-icon">💡</span><span>NE add-on. Wean last.</span></div>
   `
 },
@@ -1685,7 +1684,7 @@ var DRUGS = [
       <button class="tit-btn" type="button" onclick="titrate('ins-d','ins-sl',1,cIns)">＋</button>
     </div>
     <div id="ins-res" class="res-big empty"><span class="res-big-num empty">속도 입력</span></div>
-    <div class="ban ban-warn"><span class="ban-icon">⚠️</span><span>목표 혈당 140–180 mg/dL (SSC 2021). 저혈당(≤70) 시 즉시 중단 후 D50W 50mL IV.</span></div>
+    <div class="ban ban-warn"><span class="ban-icon">⚠️</span><span>혈당 ≥ 180 mg/dL에서 인슐린 시작 (SSC 2026 강한 권고) · 목표 약 140–180 mg/dL. 저혈당(≤70) 시 즉시 중단 후 D50W 50mL IV.</span></div>
   `
 },
 
@@ -2012,9 +2011,9 @@ var DRUGS = [
           <tr class="nomo-low"><td>CrCl &lt;30</td><td>250–500 mg q12h</td></tr>
         </tbody>
       </table>
-      <div class="hep-nomo-note">정맥 주입: <b>100 mg/min 이하</b> (예: 1500mg → ≥15분). 로딩 ≥40mg/kg는 삽관 위험↑ 보고. 신기능 따라 감량.</div>
+      <div class="hep-nomo-note">정맥 주입(유지 용량): <b>15분에 걸쳐</b> (허가사항). 상태간질 로딩은 위 계산대로 10분(ESETT). 로딩 ≥40mg/kg는 삽관 위험↑ 보고. 신기능 따라 감량.</div>
     </div>
-    <div class="ban-info"><span class="ban-icon">💡</span><span>상태간질 2차 약제(ESETT). 로딩 <b>60 mg/kg, max 4.5g</b>, 10분 주입(>69kg는 4.5g 고정). 심장 모니터 불필요·약물상호작용 적음. 적응증·기관 프로토콜 확인.</span></div>
+    <div class="ban-info"><span class="ban-icon">💡</span><span>상태간질 2차 약제(ESETT). 로딩 <b>60 mg/kg, max 4.5g</b>, 10분 주입(≥75 kg는 4.5g 고정). 심장 모니터 불필요·약물상호작용 적음. 적응증·기관 프로토콜 확인.</span></div>
   `
 },
 {
@@ -2211,7 +2210,7 @@ function buildVasoTable(){
       +'<td style="font-family:var(--mono);font-weight:700;padding:8px 12px;">'+d.dose+' <span style="font-size:11px;color:var(--muted);font-weight:400;">u/min</span></td>'
       +'<td style="text-align:center;font-family:var(--mono);font-weight:800;font-size:16px;color:'+rc+';padding:8px 12px;">'+d.rate+' <span style="font-size:11px;font-weight:400;color:var(--muted);">mL/hr</span></td>'
       +'<td style="text-align:center;padding:8px 12px;">'+badge+'</td>'
-      +'<td style="text-align:right;font-size:11px;color:var(--muted);padding:8px 12px;">'+(d.salvage?'허혈위험':d.warn?'SSC상한':'SSC권장')+'</td></tr>';
+      +'<td style="text-align:right;font-size:11px;color:var(--muted);padding:8px 12px;">'+(d.salvage?'허혈위험':d.warn?'통상 상한':'통상 범위')+'</td></tr>';
   }
 }
 function cNorepi(){
@@ -2395,14 +2394,14 @@ function cKeppra(){
   var raw=mgkg*wt;
   var capped=Math.min(raw, 4500);          // max 4.5g
   var isCap=raw>4500;
-  // 주입시간: 100 mg/min 이하 → 분 = mg/100, 최소 표기 10분(상태간질 권장)
-  var infMin=Math.max(Math.ceil(capped/100), 10);
+  // 주입시간: ESETT — 10분에 걸쳐, 최대 6 mg/kg/min
+  var infMin=wt>0 ? Math.max(10, Math.ceil(capped/(6*wt))) : 10;
   el.className='res-big';
   el.innerHTML='<span class="res-big-num" style="color:#7c3aed;">'+Math.round(capped)+'</span>'
     +'<span class="res-big-unit">mg 로딩</span>'
     +'<div class="res-big-sub">'+mgkg+' mg/kg × '+wt+'kg'
     +(isCap?' → <b>4.5g 상한 적용</b>':'')
-    +' · 주입 ≥'+infMin+'분 (100 mg/min 이하)</div>';
+    +' · '+infMin+'분에 걸쳐 주입 (최대 6 mg/kg/min, ESETT)</div>';
 }
 function cLabet(){
   var m=doseMeta('c-labet');
@@ -4467,7 +4466,7 @@ function calcCrCl(){
     +'<div class="crcl-use">🩺 CKD 병기용 '+stg+' (KDIGO 2024, BSA 정규화)</div></div></div>';
   if(cg>RENAL_EQ.arc.threshold) html+='<div class="elyte-flag-warn">⚡ CrCl &gt;'+RENAL_EQ.arc.threshold+' → <b>ARC(증가신청소율)</b>: ICU 흔함, 신배설 약물(β-lactam·vanco 등) <b>증량 고려</b></div>';
   if(egfr<RENAL_EQ.dialysis.threshold) html+='<div class="elyte-flag-danger">🚨 eGFR &lt;'+RENAL_EQ.dialysis.threshold+' (G5): 투석 고려 단계</div>';
-  html+='<div class="elyte-flag-note">※ AKI·불안정 신기능·극단 근육량(비만·악액질·절단)에서 부정확. 비만시 AdjBW 고려.</div>';
+  html+='<div class="elyte-flag-warn">⚠️ AKI·Cr 변동 중이면 부정확 — CG는 Cr 정상상태 가정(악화기 과대·회복기 과소 추정). 불안정 신기능·극단 근육량(비만·악액질·절단)에서도 부정확. 비만시 AdjBW 고려.</div>';
   setTxt('crcl-out',html);
 }
 

@@ -9,6 +9,13 @@ var CHANGELOG = {
   maxShow: 2,
   delayMs: 500,
   entries: [
+    { version: '4.0.3', date: '2026-12', headline: '임상 근거 수정 4건',
+      items: [
+        { icon: '⚡', key: true, text: 'Levetiracetam 상태간질: 응급 카드와 계산기를 60 mg/kg(최대 4,500 mg), 10분에 걸쳐 주입(ESETT)으로 통일했습니다.' },
+        { icon: '💧', key: true, text: '급성 폐부종: Morphine을 1차 약제에서 빼고 일상 사용 비권고로 표시했습니다 (ESC 2021 심부전).' },
+        { icon: '🫘', text: 'Daily Check에서 AKI를 켜면 환자 요약·항생제 탭·CrCl 조건 항목에 "CrCl 추정 부정확" 경고가 뜹니다.' },
+        { icon: '🩸', text: 'SSC 2026 반영: Norepinephrine ≥0.25 mcg/kg/min이 4시간 이상이면 hydrocortisone 고려 안내. 참고문헌을 2026판으로 바꿨습니다.' }
+      ] },
     { version: '4.0.2', date: '2026-12', headline: '환자 전환 오류 수정',
       items: [
         { icon: '👥', key: true, text: '새 환자를 추가하거나 다른 환자로 바꿀 때 이전 환자의 나이·Cr·전해질·ABGA·환기 값이 남아 새 체중으로 다시 계산되던 오류를 수정했습니다. 이제 저장되지 않은 측정값은 빈칸으로 시작합니다.' },
