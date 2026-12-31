@@ -96,6 +96,11 @@
 .page-intro .pi-drugs{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.6;}
 .page-intro .pi-links{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:12px;}
 .page-intro .pi-links a{color:var(--accent);text-decoration:none;font-weight:700;}
+.page-intro .pi-digest{margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.6;}
+.page-intro .pi-digest summary{cursor:pointer;font-weight:700;color:var(--text2);}
+.page-intro .pi-digest h2{font-size:12px;font-weight:800;color:var(--text2);margin:8px 0 2px;}
+.page-intro .pi-digest ul{margin:4px 0 0 16px;padding:0;}
+.page-intro .pi-digest li b{color:var(--text2);font-weight:700;}
 .nsearch input::-webkit-search-cancel-button,.nsearch input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;}
 .nsearch input::placeholder{color:var(--muted2);}
 

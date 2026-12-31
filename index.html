@@ -17,10 +17,10 @@
 <meta property="og:site_name" content="ICU 약물 계산기">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ICU 약물 계산기","alternateName":"ICU Drug Calculator","description":"ICU 약물 용량 계산기. 승압제·진정·진통제·항부정맥제 mL/hr 자동 계산, 전해질 교정·ABGA, 인공호흡기, CRRT, 수액 I/O·영양, 응급약물 참조. 의료전문가용 참고 도구.","url":"https://icucalc.kr/","applicationCategory":"MedicalApplication","operatingSystem":"Web Browser","inLanguage":"ko","audience":{"@type":"MedicalAudience","audienceType":"Clinician"},"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <meta name="icucalc:root" content="/">
-<meta name="icucalc:build" content="4.0.0-beta.1 prod 492502d9">
-<link rel="stylesheet" href="/assets/css/app.css?v=492502d9">
-<link rel="stylesheet" href="/assets/css/nav.css?v=492502d9">
-<script src="/assets/js/app-links.js?v=492502d9"></script>
+<meta name="icucalc:build" content="4.0.0-beta.1 prod 0e73b054">
+<link rel="stylesheet" href="/assets/css/app.css?v=0e73b054">
+<link rel="stylesheet" href="/assets/css/nav.css?v=0e73b054">
+<script src="/assets/js/app-links.js?v=0e73b054"></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#3a5fc8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -111,7 +111,7 @@
 <div id="tab-sd" style="display:none;"></div>
 <div id="tab-ot" style="display:none;"></div>
 <div id="tab-cardio" style="display:none;"></div>
-<div id="tab-calc" style="display:none;">
+<div id="tab-calc" style="display:none;"><template data-defer-panel>
 
   <div class="calc-card">
     <div class="calc-card-hdr">🧮 범용 인퓨전 계산기 <span class="calc-hdr-sub">모든 약물·단위 커스텀</span></div>
@@ -235,10 +235,10 @@
     <div id="custom-drug-list"></div>
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-elyte" style="display:none;">
+<div id="tab-elyte" style="display:none;"><template data-defer-panel>
   <div class="elyte-acc">
     <button class="elyte-acc-btn open" onclick="toggleElyteAcc(this)">🧪 Na 교정 계산기 <span class="eacc-sub">저/고Na · Adrogué-Madias</span><span class="eacc-arrow">▴</span></button>
     <div class="elyte-acc-body" style="max-height:none;">
@@ -416,10 +416,10 @@
     </div>
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-ibw" style="display:none;">
+<div id="tab-ibw" style="display:none;"><template data-defer-panel>
 
   <div class="beta-banner">
     <span class="beta-tag">🫁 Beta</span>
@@ -810,9 +810,9 @@
       📚 <b>v0.2 출처:</b> KSCCM 「기계환기 이탈」 2024 (Acute Crit Care 39(1):1-23) · ATS/ACCP Liberation 2017 · Marques diaphragm US 2024 · Roca ROX 2019 · Lim 2006(한국 CLT). 전체 링크 앱 하단 footer.
     </div>
 
-</div></div>
+</div></template></div>
 
-<div id="tab-crrt" style="display:none;">
+<div id="tab-crrt" style="display:none;"><template data-defer-panel>
 
   <div class="beta-banner">
     <span class="beta-tag">⚗ Beta</span>
@@ -932,10 +932,10 @@
     📚 <b>출처:</b> KSN CKRT 2025 지침 · KDIGO AKI 2012 · UAB CRRT Academy 2018(FF) · PLoS One 2020(백 매트릭스) · EBP 2022 · Frontiers Med 2022 · Konkuk RCT 2019 · BMC Nephrol 2024(nafamostat) · Biphozyl 2021. 전체 링크는 앱 하단 footer 참조.
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-emg">
+<div id="tab-emg"><template data-defer-panel>
 
   <div style="font-size:12px;color:var(--muted);margin-bottom:14px;padding:10px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
     응급상황 신속 참조 용량입니다. 주치의 판단과 원내 프로토콜과 함께 확인해 사용합니다.<br>
@@ -1006,9 +1006,9 @@
     <div class="emg-item"><div class="emg-left"><span class="emg-name">Epinephrine IM <span class="emg-route">IM</span></span><span class="emg-sub">생명 위협 시</span></div><span class="emg-dose">500 mcg (1:1000 0.5mL)</span></div>
   </div></details>
 
-</div>
+</template></div>
 
-<div id="tab-fluid" style="display:none;">
+<div id="tab-fluid" style="display:none;"><template data-defer-panel>
 
   <!-- ── 설정 바 ── -->
   <div class="fluid-setting-bar">
@@ -1128,28 +1128,29 @@
     <div class="elyte-ref"><b>열량:</b> 12–25 kcal/kg/일(ASPEN 2022), 급성기 ≤70% · <b>단백:</b> 1.2–2.0 g/kg(ASPEN), 비만 BMI30–40 2.0·>40 2.5 g/kg IBW · BMI≥30은 IBW 기준 · 출처: ASPEN 2022, ESPEN 2023, EMCrit IBCC</div>
   </details>
 
-  </div><!-- /tab-fluid -->
+  </template></div><!-- /tab-fluid -->
 
 <div id="tab-abx" style="display:none;"></div>
 <div id="tab-tox" style="display:none;"></div>
 <div id="tab-score" style="display:none;"></div>
 <div id="tab-care" style="display:none;"></div>
 
-<div id="tab-fav" style="display:none;">
+<div id="tab-fav" style="display:none;"><template data-defer-panel>
   <div class="fav-tab-hdr">⭐ 즐겨찾기 <span class="fav-tab-sub">자주 쓰는 약물 모아보기</span></div>
   <div id="fav-list"></div>
-</div>
+</template></div>
 
-<div id="tab-active" style="display:none;">
+<div id="tab-active" style="display:none;"><template data-defer-panel>
   <div id="active-summary"></div>
   <div id="active-list-label" style="display:none;" class="active-list-label">약물 상세 · 조절</div>
   <div id="active-drugs-list"></div>
-</div><!-- /app -->
+</template></div><!-- /app -->
 
 <section class="page-intro" aria-labelledby="page-h1">
 <h1 id="page-h1" data-page-h1>ICU 약물 계산기 — 중환자실 인퓨전·전해질·환기·CRRT</h1>
 <p data-page-intro>중환자실 의료진을 위한 참고용 계산 도구입니다. 환자 체중을 한 번 입력하면 모든 계산기에 반영됩니다. 아래 메뉴에서 영역별 계산기로 이동할 수 있습니다.</p>
 <div class="pi-drugs" data-page-drugs>포함 약물: Norepinephrine (Norpin), Vasopressin (바소프레신), Epinephrine (에피네프린), Phenylephrine (페닐에프린), Dobutamine (도부타민), Dopamine (도파민)</div>
+
 <nav class="pi-links" aria-label="전체 계산기"><a href="/vasopressor/">🔴 승압제·강심제 용량 계산</a>
 <a href="/sedation/">😴 진정·진통·근이완제 용량 계산</a>
 <a href="/cardiovascular/">🫀 심혈관·항부정맥·강압제 용량 계산</a>
@@ -1316,22 +1317,23 @@
 </div></div>
 </div></div>
 <div class="ntoast" id="ntoast" role="status" aria-live="polite" hidden></div>
-<script src="/assets/js/nav.config.js?v=492502d9"></script>
-<script src="/assets/js/changelog.js?v=492502d9"></script>
-<script src="/assets/js/nav-registry.js?v=492502d9"></script>
-<script src="/assets/js/core.js?v=492502d9"></script>
-<script src="/assets/js/patient.config.js?v=492502d9"></script>
-<script src="/assets/js/patient-ext.js?v=492502d9"></script>
-<script src="/assets/js/data/abx.data.js?v=492502d9"></script>
-<script src="/assets/js/abx.js?v=492502d9"></script>
-<script src="/assets/js/data/tox.data.js?v=492502d9"></script>
-<script src="/assets/js/tox.js?v=492502d9"></script>
-<script src="/assets/js/data/scores.data.js?v=492502d9"></script>
-<script src="/assets/js/scores.js?v=492502d9"></script>
-<script src="/assets/js/data/care.data.js?v=492502d9"></script>
-<script src="/assets/js/care.js?v=492502d9"></script>
-<script src="/assets/js/app-promo.js?v=492502d9"></script>
-<script src="/assets/js/nav-markup.js?v=492502d9"></script>
-<script src="/assets/js/nav-ui.js?v=492502d9"></script>
+<script>(function(){var t=document.querySelectorAll('template[data-defer-panel]');for(var i=0;i<t.length;i++){t[i].parentNode.replaceChild(t[i].content,t[i]);}})();</script>
+<script src="/assets/js/nav.config.js?v=0e73b054"></script>
+<script src="/assets/js/changelog.js?v=0e73b054"></script>
+<script src="/assets/js/nav-registry.js?v=0e73b054"></script>
+<script src="/assets/js/core.js?v=0e73b054"></script>
+<script src="/assets/js/patient.config.js?v=0e73b054"></script>
+<script src="/assets/js/patient-ext.js?v=0e73b054"></script>
+<script src="/assets/js/data/abx.data.js?v=0e73b054"></script>
+<script src="/assets/js/abx.js?v=0e73b054"></script>
+<script src="/assets/js/data/tox.data.js?v=0e73b054"></script>
+<script src="/assets/js/tox.js?v=0e73b054"></script>
+<script src="/assets/js/data/scores.data.js?v=0e73b054"></script>
+<script src="/assets/js/scores.js?v=0e73b054"></script>
+<script src="/assets/js/data/care.data.js?v=0e73b054"></script>
+<script src="/assets/js/care.js?v=0e73b054"></script>
+<script src="/assets/js/app-promo.js?v=0e73b054"></script>
+<script src="/assets/js/nav-markup.js?v=0e73b054"></script>
+<script src="/assets/js/nav-ui.js?v=0e73b054"></script>
 </body>
 </html>

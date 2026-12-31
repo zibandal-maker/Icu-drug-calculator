@@ -16,13 +16,13 @@
 <meta property="og:url" content="https://icucalc.kr/other-drugs/">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="ICU 약물 계산기">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalWebPage","name":"인슐린·헤파린·이뇨제·PPI·길항제 용량 계산","headline":"인슐린·헤파린·PPI·라식스 지속주입 및 길항제 계산기","description":"인슐린 지속주입, 헤파린, 푸로세미드(라식스), 옥트레오타이드, PPI(에소메프라졸·판토프라졸) 지속주입, 레베티라세탐(케프라), 중탄산나트륨, 날록손·플루마제닐 길항제, 비타민K 용량 계산.","url":"https://icucalc.kr/other-drugs/","inLanguage":"ko","dateModified":"2026-12-13","audience":{"@type":"MedicalAudience","audienceType":"Clinician"},"keywords":"인슐린, 헤파린, 옥트레오타이드, PPI, 에소메프라졸, 판토프라졸, 날록손, 플루마제닐, 비타민K, 길항제, 라식스, 푸로세미드, 케프라, 레베티라세탐, 중탄산나트륨","isPartOf":{"@type":"WebSite","name":"ICU 약물 계산기","url":"https://icucalc.kr/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalWebPage","name":"인슐린·헤파린·이뇨제·PPI·길항제 용량 계산","headline":"인슐린·헤파린·PPI·라식스 지속주입 및 길항제 계산기","description":"인슐린 지속주입, 헤파린, 푸로세미드(라식스), 옥트레오타이드, PPI(에소메프라졸·판토프라졸) 지속주입, 레베티라세탐(케프라), 중탄산나트륨, 날록손·플루마제닐 길항제, 비타민K 용량 계산.","url":"https://icucalc.kr/other-drugs/","inLanguage":"ko","dateModified":"2026-12-31","audience":{"@type":"MedicalAudience","audienceType":"Clinician"},"keywords":"인슐린, 헤파린, 옥트레오타이드, PPI, 에소메프라졸, 판토프라졸, 날록손, 플루마제닐, 비타민K, 길항제, 라식스, 푸로세미드, 케프라, 레베티라세탐, 중탄산나트륨","isPartOf":{"@type":"WebSite","name":"ICU 약물 계산기","url":"https://icucalc.kr/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ICU 약물 계산기","item":"https://icucalc.kr/"},{"@type":"ListItem","position":2,"name":"약물","item":"https://icucalc.kr/other-drugs/"},{"@type":"ListItem","position":3,"name":"이외","item":"https://icucalc.kr/other-drugs/"}]}</script>
 <meta name="icucalc:root" content="/">
-<meta name="icucalc:build" content="4.0.0-beta.1 prod 492502d9">
-<link rel="stylesheet" href="/assets/css/app.css?v=492502d9">
-<link rel="stylesheet" href="/assets/css/nav.css?v=492502d9">
-<script src="/assets/js/app-links.js?v=492502d9"></script>
+<meta name="icucalc:build" content="4.0.0-beta.1 prod 0e73b054">
+<link rel="stylesheet" href="/assets/css/app.css?v=0e73b054">
+<link rel="stylesheet" href="/assets/css/nav.css?v=0e73b054">
+<script src="/assets/js/app-links.js?v=0e73b054"></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#3a5fc8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -113,7 +113,7 @@
 <div id="tab-sd" style="display:none;"></div>
 <div id="tab-ot" style="display:none;"></div>
 <div id="tab-cardio" style="display:none;"></div>
-<div id="tab-calc" style="display:none;">
+<div id="tab-calc" style="display:none;"><template data-defer-panel>
 
   <div class="calc-card">
     <div class="calc-card-hdr">🧮 범용 인퓨전 계산기 <span class="calc-hdr-sub">모든 약물·단위 커스텀</span></div>
@@ -237,10 +237,10 @@
     <div id="custom-drug-list"></div>
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-elyte" style="display:none;">
+<div id="tab-elyte" style="display:none;"><template data-defer-panel>
   <div class="elyte-acc">
     <button class="elyte-acc-btn open" onclick="toggleElyteAcc(this)">🧪 Na 교정 계산기 <span class="eacc-sub">저/고Na · Adrogué-Madias</span><span class="eacc-arrow">▴</span></button>
     <div class="elyte-acc-body" style="max-height:none;">
@@ -418,10 +418,10 @@
     </div>
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-ibw" style="display:none;">
+<div id="tab-ibw" style="display:none;"><template data-defer-panel>
 
   <div class="beta-banner">
     <span class="beta-tag">🫁 Beta</span>
@@ -812,9 +812,9 @@
       📚 <b>v0.2 출처:</b> KSCCM 「기계환기 이탈」 2024 (Acute Crit Care 39(1):1-23) · ATS/ACCP Liberation 2017 · Marques diaphragm US 2024 · Roca ROX 2019 · Lim 2006(한국 CLT). 전체 링크 앱 하단 footer.
     </div>
 
-</div></div>
+</div></template></div>
 
-<div id="tab-crrt" style="display:none;">
+<div id="tab-crrt" style="display:none;"><template data-defer-panel>
 
   <div class="beta-banner">
     <span class="beta-tag">⚗ Beta</span>
@@ -934,10 +934,10 @@
     📚 <b>출처:</b> KSN CKRT 2025 지침 · KDIGO AKI 2012 · UAB CRRT Academy 2018(FF) · PLoS One 2020(백 매트릭스) · EBP 2022 · Frontiers Med 2022 · Konkuk RCT 2019 · BMC Nephrol 2024(nafamostat) · Biphozyl 2021. 전체 링크는 앱 하단 footer 참조.
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-emg">
+<div id="tab-emg"><template data-defer-panel>
 
   <div style="font-size:12px;color:var(--muted);margin-bottom:14px;padding:10px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
     응급상황 신속 참조 용량입니다. 주치의 판단과 원내 프로토콜과 함께 확인해 사용합니다.<br>
@@ -1008,9 +1008,9 @@
     <div class="emg-item"><div class="emg-left"><span class="emg-name">Epinephrine IM <span class="emg-route">IM</span></span><span class="emg-sub">생명 위협 시</span></div><span class="emg-dose">500 mcg (1:1000 0.5mL)</span></div>
   </div></details>
 
-</div>
+</template></div>
 
-<div id="tab-fluid" style="display:none;">
+<div id="tab-fluid" style="display:none;"><template data-defer-panel>
 
   <!-- ── 설정 바 ── -->
   <div class="fluid-setting-bar">
@@ -1130,28 +1130,29 @@
     <div class="elyte-ref"><b>열량:</b> 12–25 kcal/kg/일(ASPEN 2022), 급성기 ≤70% · <b>단백:</b> 1.2–2.0 g/kg(ASPEN), 비만 BMI30–40 2.0·>40 2.5 g/kg IBW · BMI≥30은 IBW 기준 · 출처: ASPEN 2022, ESPEN 2023, EMCrit IBCC</div>
   </details>
 
-  </div><!-- /tab-fluid -->
+  </template></div><!-- /tab-fluid -->
 
 <div id="tab-abx" style="display:none;"></div>
 <div id="tab-tox" style="display:none;"></div>
 <div id="tab-score" style="display:none;"></div>
 <div id="tab-care" style="display:none;"></div>
 
-<div id="tab-fav" style="display:none;">
+<div id="tab-fav" style="display:none;"><template data-defer-panel>
   <div class="fav-tab-hdr">⭐ 즐겨찾기 <span class="fav-tab-sub">자주 쓰는 약물 모아보기</span></div>
   <div id="fav-list"></div>
-</div>
+</template></div>
 
-<div id="tab-active" style="display:none;">
+<div id="tab-active" style="display:none;"><template data-defer-panel>
   <div id="active-summary"></div>
   <div id="active-list-label" style="display:none;" class="active-list-label">약물 상세 · 조절</div>
   <div id="active-drugs-list"></div>
-</div><!-- /app -->
+</template></div><!-- /app -->
 
 <section class="page-intro" aria-labelledby="page-h1">
 <h1 id="page-h1" data-page-h1>인슐린·헤파린·이뇨제·PPI·길항제 용량 계산</h1>
 <p data-page-intro>중환자실에서 자주 쓰는 지속주입 약물과 길항제를 모았습니다.</p>
 <div class="pi-drugs" data-page-drugs>포함 약물: Furosemide (Lasix) (라식스 Infusion), Insulin Infusion (인슐린 인퓨전 (RI)), Flumazenil (플루닐), Naloxone (날록손), Vitamin K, Octreotide (옥트레오타이드), PPI infusion (PPI 지속주입), Heparin (헤파린 (UFH)), Levetiracetam (Keppra) (케프라), Sodium Bicarbonate (비본) (중탄산나트륨)</div>
+<details class="pi-digest" data-page-digest data-digest-tab="ot"><summary>📖 이 페이지 항목 요약 · 10</summary><ul><li><b>Furosemide (Lasix)</b> 라식스 Infusion — 400mg/250mL (1.6 mg/mL) · 5–40 mg/hr</li><li><b>Insulin Infusion</b> 인슐린 인퓨전 (RI) — 100U/100mL (1 U/mL) · ICU 혈당 조절</li><li><b>Flumazenil (플루닐)</b></li><li><b>Naloxone (날록손)</b></li><li><b>Vitamin K</b></li><li><b>Octreotide</b> 옥트레오타이드 — 0.5mg/50mL · 25–50 mcg/hr (정맥류 출혈)</li><li><b>PPI infusion</b> PPI 지속주입 — 80mg bolus → 8 mg/hr × 72h (비정맥류 출혈)</li><li><b>Heparin</b> 헤파린 (UFH) — 25000U/250mL · VTE 18 / ACS 12 U/kg/hr</li><li><b>Levetiracetam (Keppra)</b> 케프라 — 로딩 60 mg/kg (max 4.5g) · 유지 500–1000mg q12h</li><li><b>Sodium Bicarbonate (비본)</b> 중탄산나트륨 — Bolus 1–2 mEq/kg · Base deficit 계산 · pH별 infusion</li></ul></details>
 <nav class="pi-links" aria-label="전체 계산기"><a href="/vasopressor/">🔴 승압제·강심제 용량 계산</a>
 <a href="/sedation/">😴 진정·진통·근이완제 용량 계산</a>
 <a href="/cardiovascular/">🫀 심혈관·항부정맥·강압제 용량 계산</a>
@@ -1318,22 +1319,23 @@
 </div></div>
 </div></div>
 <div class="ntoast" id="ntoast" role="status" aria-live="polite" hidden></div>
-<script src="/assets/js/nav.config.js?v=492502d9"></script>
-<script src="/assets/js/changelog.js?v=492502d9"></script>
-<script src="/assets/js/nav-registry.js?v=492502d9"></script>
-<script src="/assets/js/core.js?v=492502d9"></script>
-<script src="/assets/js/patient.config.js?v=492502d9"></script>
-<script src="/assets/js/patient-ext.js?v=492502d9"></script>
-<script src="/assets/js/data/abx.data.js?v=492502d9"></script>
-<script src="/assets/js/abx.js?v=492502d9"></script>
-<script src="/assets/js/data/tox.data.js?v=492502d9"></script>
-<script src="/assets/js/tox.js?v=492502d9"></script>
-<script src="/assets/js/data/scores.data.js?v=492502d9"></script>
-<script src="/assets/js/scores.js?v=492502d9"></script>
-<script src="/assets/js/data/care.data.js?v=492502d9"></script>
-<script src="/assets/js/care.js?v=492502d9"></script>
-<script src="/assets/js/app-promo.js?v=492502d9"></script>
-<script src="/assets/js/nav-markup.js?v=492502d9"></script>
-<script src="/assets/js/nav-ui.js?v=492502d9"></script>
+<script>(function(){var t=document.querySelectorAll('template[data-defer-panel]');for(var i=0;i<t.length;i++){t[i].parentNode.replaceChild(t[i].content,t[i]);}})();</script>
+<script src="/assets/js/nav.config.js?v=0e73b054"></script>
+<script src="/assets/js/changelog.js?v=0e73b054"></script>
+<script src="/assets/js/nav-registry.js?v=0e73b054"></script>
+<script src="/assets/js/core.js?v=0e73b054"></script>
+<script src="/assets/js/patient.config.js?v=0e73b054"></script>
+<script src="/assets/js/patient-ext.js?v=0e73b054"></script>
+<script src="/assets/js/data/abx.data.js?v=0e73b054"></script>
+<script src="/assets/js/abx.js?v=0e73b054"></script>
+<script src="/assets/js/data/tox.data.js?v=0e73b054"></script>
+<script src="/assets/js/tox.js?v=0e73b054"></script>
+<script src="/assets/js/data/scores.data.js?v=0e73b054"></script>
+<script src="/assets/js/scores.js?v=0e73b054"></script>
+<script src="/assets/js/data/care.data.js?v=0e73b054"></script>
+<script src="/assets/js/care.js?v=0e73b054"></script>
+<script src="/assets/js/app-promo.js?v=0e73b054"></script>
+<script src="/assets/js/nav-markup.js?v=0e73b054"></script>
+<script src="/assets/js/nav-ui.js?v=0e73b054"></script>
 </body>
 </html>

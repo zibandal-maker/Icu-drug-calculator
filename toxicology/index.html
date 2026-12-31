@@ -16,13 +16,13 @@
 <meta property="og:url" content="https://icucalc.kr/toxicology/">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="ICU 약물 계산기">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalWebPage","name":"중독 처치 · 해독제 용량 (국내 자료 기반)","headline":"중독·해독제 계산기 (아세트아미노펜 NAC·유기인계·글루포시네이트·뱀교상)","description":"아세트아미노펜 노모그램과 NAC 2-bag/3-bag 용량, 디곡신 Fab vial 계산, 유기인계 아트로핀·프랄리독심, 글루포시네이트·글리포세이트·파라콰트·클로르페나피르 등 국내 농약 중독, 일산화탄소·시안화물, 메탄올, 살모사 교상 항독소, 해독제 25종 체중 기반 용량과 국내 거점병원 비축 표시.","url":"https://icucalc.kr/toxicology/","inLanguage":"ko","dateModified":"2026-12-13","audience":{"@type":"MedicalAudience","audienceType":"Clinician"},"keywords":"중독, poisoning, 독성학, toxicology, 해독제, antidote, 농약, 음독, 제초제, 아세트아미노펜, NAC, 유기인, 글루포시네이트, 글리포세이트, 일산화탄소, 번개탄, 뱀교상, 살모사, EXTRIP","isPartOf":{"@type":"WebSite","name":"ICU 약물 계산기","url":"https://icucalc.kr/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalWebPage","name":"중독 처치 · 해독제 용량 (국내 자료 기반)","headline":"중독·해독제 계산기 (아세트아미노펜 NAC·유기인계·글루포시네이트·뱀교상)","description":"아세트아미노펜 노모그램과 NAC 2-bag/3-bag 용량, 디곡신 Fab vial 계산, 유기인계 아트로핀·프랄리독심, 글루포시네이트·글리포세이트·파라콰트·클로르페나피르 등 국내 농약 중독, 일산화탄소·시안화물, 메탄올, 살모사 교상 항독소, 해독제 25종 체중 기반 용량과 국내 거점병원 비축 표시.","url":"https://icucalc.kr/toxicology/","inLanguage":"ko","dateModified":"2026-12-31","audience":{"@type":"MedicalAudience","audienceType":"Clinician"},"keywords":"중독, poisoning, 독성학, toxicology, 해독제, antidote, 농약, 음독, 제초제, 아세트아미노펜, NAC, 유기인, 글루포시네이트, 글리포세이트, 일산화탄소, 번개탄, 뱀교상, 살모사, EXTRIP","isPartOf":{"@type":"WebSite","name":"ICU 약물 계산기","url":"https://icucalc.kr/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ICU 약물 계산기","item":"https://icucalc.kr/"},{"@type":"ListItem","position":2,"name":"응급","item":"https://icucalc.kr/toxicology/"},{"@type":"ListItem","position":3,"name":"중독·해독제","item":"https://icucalc.kr/toxicology/"}]}</script>
 <meta name="icucalc:root" content="/">
-<meta name="icucalc:build" content="4.0.0-beta.1 prod 492502d9">
-<link rel="stylesheet" href="/assets/css/app.css?v=492502d9">
-<link rel="stylesheet" href="/assets/css/nav.css?v=492502d9">
-<script src="/assets/js/app-links.js?v=492502d9"></script>
+<meta name="icucalc:build" content="4.0.0-beta.1 prod 0e73b054">
+<link rel="stylesheet" href="/assets/css/app.css?v=0e73b054">
+<link rel="stylesheet" href="/assets/css/nav.css?v=0e73b054">
+<script src="/assets/js/app-links.js?v=0e73b054"></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#3a5fc8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -113,7 +113,7 @@
 <div id="tab-sd" style="display:none;"></div>
 <div id="tab-ot" style="display:none;"></div>
 <div id="tab-cardio" style="display:none;"></div>
-<div id="tab-calc" style="display:none;">
+<div id="tab-calc" style="display:none;"><template data-defer-panel>
 
   <div class="calc-card">
     <div class="calc-card-hdr">🧮 범용 인퓨전 계산기 <span class="calc-hdr-sub">모든 약물·단위 커스텀</span></div>
@@ -237,10 +237,10 @@
     <div id="custom-drug-list"></div>
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-elyte" style="display:none;">
+<div id="tab-elyte" style="display:none;"><template data-defer-panel>
   <div class="elyte-acc">
     <button class="elyte-acc-btn open" onclick="toggleElyteAcc(this)">🧪 Na 교정 계산기 <span class="eacc-sub">저/고Na · Adrogué-Madias</span><span class="eacc-arrow">▴</span></button>
     <div class="elyte-acc-body" style="max-height:none;">
@@ -418,10 +418,10 @@
     </div>
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-ibw" style="display:none;">
+<div id="tab-ibw" style="display:none;"><template data-defer-panel>
 
   <div class="beta-banner">
     <span class="beta-tag">🫁 Beta</span>
@@ -812,9 +812,9 @@
       📚 <b>v0.2 출처:</b> KSCCM 「기계환기 이탈」 2024 (Acute Crit Care 39(1):1-23) · ATS/ACCP Liberation 2017 · Marques diaphragm US 2024 · Roca ROX 2019 · Lim 2006(한국 CLT). 전체 링크 앱 하단 footer.
     </div>
 
-</div></div>
+</div></template></div>
 
-<div id="tab-crrt" style="display:none;">
+<div id="tab-crrt" style="display:none;"><template data-defer-panel>
 
   <div class="beta-banner">
     <span class="beta-tag">⚗ Beta</span>
@@ -934,10 +934,10 @@
     📚 <b>출처:</b> KSN CKRT 2025 지침 · KDIGO AKI 2012 · UAB CRRT Academy 2018(FF) · PLoS One 2020(백 매트릭스) · EBP 2022 · Frontiers Med 2022 · Konkuk RCT 2019 · BMC Nephrol 2024(nafamostat) · Biphozyl 2021. 전체 링크는 앱 하단 footer 참조.
   </div>
 
-</div>
+</template></div>
 
 
-<div id="tab-emg">
+<div id="tab-emg"><template data-defer-panel>
 
   <div style="font-size:12px;color:var(--muted);margin-bottom:14px;padding:10px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
     응급상황 신속 참조 용량입니다. 주치의 판단과 원내 프로토콜과 함께 확인해 사용합니다.<br>
@@ -1008,9 +1008,9 @@
     <div class="emg-item"><div class="emg-left"><span class="emg-name">Epinephrine IM <span class="emg-route">IM</span></span><span class="emg-sub">생명 위협 시</span></div><span class="emg-dose">500 mcg (1:1000 0.5mL)</span></div>
   </div></details>
 
-</div>
+</template></div>
 
-<div id="tab-fluid" style="display:none;">
+<div id="tab-fluid" style="display:none;"><template data-defer-panel>
 
   <!-- ── 설정 바 ── -->
   <div class="fluid-setting-bar">
@@ -1130,28 +1130,29 @@
     <div class="elyte-ref"><b>열량:</b> 12–25 kcal/kg/일(ASPEN 2022), 급성기 ≤70% · <b>단백:</b> 1.2–2.0 g/kg(ASPEN), 비만 BMI30–40 2.0·>40 2.5 g/kg IBW · BMI≥30은 IBW 기준 · 출처: ASPEN 2022, ESPEN 2023, EMCrit IBCC</div>
   </details>
 
-  </div><!-- /tab-fluid -->
+  </template></div><!-- /tab-fluid -->
 
 <div id="tab-abx" style="display:none;"></div>
 <div id="tab-tox" style="display:none;"></div>
 <div id="tab-score" style="display:none;"></div>
 <div id="tab-care" style="display:none;"></div>
 
-<div id="tab-fav" style="display:none;">
+<div id="tab-fav" style="display:none;"><template data-defer-panel>
   <div class="fav-tab-hdr">⭐ 즐겨찾기 <span class="fav-tab-sub">자주 쓰는 약물 모아보기</span></div>
   <div id="fav-list"></div>
-</div>
+</template></div>
 
-<div id="tab-active" style="display:none;">
+<div id="tab-active" style="display:none;"><template data-defer-panel>
   <div id="active-summary"></div>
   <div id="active-list-label" style="display:none;" class="active-list-label">약물 상세 · 조절</div>
   <div id="active-drugs-list"></div>
-</div><!-- /app -->
+</template></div><!-- /app -->
 
 <section class="page-intro" aria-labelledby="page-h1">
 <h1 id="page-h1" data-page-h1>중독 처치 · 해독제 용량 (국내 자료 기반)</h1>
 <p data-page-intro>대한의사협회지 응급 해독제 특집, 대한임상독성학회 자료, 국립중앙의료원 거점병원 비축 목록을 1차 근거로 정리했습니다. 체중을 입력하면 해독제 용량이 자동 계산됩니다.</p>
 <div class="pi-drugs" data-page-drugs></div>
+<details class="pi-digest" data-page-digest data-digest-tab="tox"><summary>📖 이 페이지 항목 요약 · 50</summary><h2>해독제</h2><ul><li><b>N-acetylcysteine (NAC)</b> 아세틸시스테인 — 아세트아미노펜</li><li><b>Fomepizole</b> 포메피졸 — 메탄올 · 에틸렌글리콜</li><li><b>Ethanol IV</b> 에탄올 정주 — 메탄올 · 에틸렌글리콜 (포메피졸 없을 때)</li><li><b>Atropine</b> 아트로핀 (0.5 mg/mL · 10 mg/20 mL) — 유기인계 · 카바메이트</li><li><b>Pralidoxime (2-PAM)</b> 프랄리독심 · 파무에이 500 mg/20 mL — 유기인계 (카바메이트는 지속 시)</li><li><b>Hydroxocobalamin</b> 하이드록소코발라민 (Cyanokit) — 시안화물 · 화재 연기 흡입</li><li><b>Sodium nitrite + Sodium thiosulfate</b> 아질산나트륨 + 티오황산나트륨 — 시안화물 (hydroxocobalamin 없을 때)</li><li><b>Dicobalt edetate</b> 디코발트 EDTA — 확진 중증 시안화물</li><li><b>Methylene blue</b> 메틸렌블루 — 메트헤모글로빈혈증 (답손·인독사카브·아질산염·국소마취제)</li><li><b>Digoxin immune Fab</b> 디고신 Fab (DigiFab, 40 mg/vial) — 디곡신 중독</li><li><b>Glucagon</b> 글루카곤 — β차단제 · CCB</li><li><b>High-dose insulin (HIET)</b> 고용량 인슐린 — CCB · β차단제 쇼크</li><li><b>Calcium</b> 염화칼슘 · 글루콘산칼슘 — CCB · 고칼륨 · 불화수소산 · 고마그네슘</li><li><b>Lipid emulsion 20%</b> 지질유제 20% — 국소마취제 전신독성(LAST) · 지용성 약물 심정지</li><li><b>Sodium bicarbonate</b> 탄산수소나트륨 (8.4% 1 mEq/mL) — TCA·Na채널 차단제(QRS↑) · 살리실산 요알칼리화</li><li><b>Naloxone</b> 날록손 — 아편유사제</li><li><b>Flumazenil</b> 플루마제닐 — 벤조디아제핀 (선택적)</li><li><b>Physostigmine</b> 피조스티그민 — 항콜린성 섬망</li><li><b>Octreotide</b> 옥트레오타이드 — 설포닐유레아 저혈당</li><li><b>Pyridoxine</b> 피리독신 (비타민 B6) — 이소니아지드 경련 · 에틸렌글리콜 보조</li><li><b>Deferoxamine</b> 데페록사민 — 철 중독</li><li><b>Dantrolene</b> 단트롤렌 — 악성고열 · 중증 근강직(벤타존 등)</li><li><b>Snake antivenom (Kovax)</b> 살모사 항독소 6,000 IU/vial — 국내 살모사류 교상</li><li><b>Benzylpenicillin</b> 페니실린 G — 아마톡신 버섯(독우산광대버섯 등)</li><li><b>Vitamin K₁</b> 피토나디온 — 와파린 · 슈퍼와파린 쥐약</li></ul><h2>중독 물질</h2><ul><li><b>아세트아미노펜</b> — 4시간 이후 농도를 노모그램(150 라인)에 — 8시간 내 NAC면 간독성 거의 예방</li><li><b>살리실산(아스피린)</b> — 호흡성 알칼리증 + AG 산증 — 삽관 시 과환기 유지 못 하면 급사</li><li><b>삼환계 항우울제·Na채널 차단</b> — QRS &gt;100 ms → 탄산수소나트륨 bolus (aVR R &gt;3 mm 주의)</li><li><b>CCB · β차단제</b> — 쇼크: 칼슘 + 고용량 인슐린 + 승압제 (β차단제는 글루카곤 추가)</li><li><b>디곡신</b> — 생명위협 부정맥·급성 K &gt;5–5.5 → Fab (vial 계산기)</li><li><b>리튬</b> — 신경학적 증상 + 신기능 저하면 투석 — 농도만으로 판단하지 말 것</li><li><b>메트포르민(MALA)</b> — 젖산 &gt;20 또는 pH ≤7.0 → 즉시 투석</li><li><b>발프로산</b> — 고암모니아 → L-carnitine · 농도 &gt;1,300 mg/L 또는 쇼크·뇌부종이면 투석</li><li><b>설포닐유레아</b> — 반복 저혈당 → 옥트레오타이드 · 최소 24시간 관찰</li><li><b>철</b> — 원소철 &gt;60 mg/kg·혈청 철 &gt;500 mcg/dL·쇼크/산증 → 데페록사민</li><li><b>아편유사제 · 벤조디아제핀</b> — 호흡 회복이 목표 — 날록손 소량 적정</li><li><b>메트헤모글로빈혈증</b> — 답손·인독사카브(살충제)·아질산염 — SpO₂ ~85% 고정·초콜릿색 혈액 → 메틸렌블루</li><li><b>유기인계 살충제</b> — 아트로핀 2배 증량 → 폐 청명·SBP ≥80·HR ≥80 + 프랄리독심 지속</li><li><b>카바메이트 (메소밀 등)</b> — 빠른 발현 콜린성 → 아트로핀, 억제 지속 시 프랄리독심</li><li><b>글루포시네이트 (바스타 등)</b> — ⚠️ 잠복기 최대 48시간 — 의식 명료해도 최소 48시간 모니터 (갑작스런 무호흡·경련)</li><li><b>글리포세이트 (근사미 등)</b> — 독성은 계면활성제(POEA) — 41% 제품 한 모금(0.5 mL/kg) 이상이면 24시간 관찰</li><li><b>파라콰트 (그라목손, 2011 판매금지)</b> — 저산소증 아니면 산소 투여 제한 (폐섬유화 악화) — 소변 다이티오나이트 검사</li><li><b>클로르페나피르</b> — ⚠️ 잠복기 최대 2주 — 초기 무증상이어도 장기 입원 관찰, 고체온 &gt;39℃ 예후 불량</li><li><b>벤타존</b> — 수시간 내 급사 가능 — 사지·턱 강직, 근이완제 불응 시 윤상갑상연골절개</li><li><b>엔도설판</b> — 지속 경련(~24시간) — 로라제팜·항경련제·지속 EEG</li><li><b>일산화탄소 (번개탄·화재)</b> — 즉시 100% 산소 — 의식소실·신경학적 이상·COHb &gt;25%(임신 &gt;15%)·심근허혈이면 고압산소 의뢰</li><li><b>시안화물 · 화재 연기</b> — 설명 안 되는 쇼크 + 젖산 ≥10 mmol/L → 하이드록소코발라민 5 g</li><li><b>메탄올 · 에틸렌글리콜</b> — Osm gap↑ + AG 산증 → 포메피졸(또는 에탄올) + 투석 판단</li><li><b>뱀교상 (살모사·쇠살모사·까치살모사)</b> — 부종이 사지 절반 이상 진행·LES 9–16·응고장애·전신증상 → 항독소 (3시간 내 이상적)</li><li><b>독버섯 (아마톡신)</b> — 섭취 6시간 이후 시작된 위장관 증상 = 아마톡신 의심 → 간기능 추적·페니실린 G·NAC</li></ul></details>
 <nav class="pi-links" aria-label="전체 계산기"><a href="/vasopressor/">🔴 승압제·강심제 용량 계산</a>
 <a href="/sedation/">😴 진정·진통·근이완제 용량 계산</a>
 <a href="/cardiovascular/">🫀 심혈관·항부정맥·강압제 용량 계산</a>
@@ -1318,22 +1319,23 @@
 </div></div>
 </div></div>
 <div class="ntoast" id="ntoast" role="status" aria-live="polite" hidden></div>
-<script src="/assets/js/nav.config.js?v=492502d9"></script>
-<script src="/assets/js/changelog.js?v=492502d9"></script>
-<script src="/assets/js/nav-registry.js?v=492502d9"></script>
-<script src="/assets/js/core.js?v=492502d9"></script>
-<script src="/assets/js/patient.config.js?v=492502d9"></script>
-<script src="/assets/js/patient-ext.js?v=492502d9"></script>
-<script src="/assets/js/data/abx.data.js?v=492502d9"></script>
-<script src="/assets/js/abx.js?v=492502d9"></script>
-<script src="/assets/js/data/tox.data.js?v=492502d9"></script>
-<script src="/assets/js/tox.js?v=492502d9"></script>
-<script src="/assets/js/data/scores.data.js?v=492502d9"></script>
-<script src="/assets/js/scores.js?v=492502d9"></script>
-<script src="/assets/js/data/care.data.js?v=492502d9"></script>
-<script src="/assets/js/care.js?v=492502d9"></script>
-<script src="/assets/js/app-promo.js?v=492502d9"></script>
-<script src="/assets/js/nav-markup.js?v=492502d9"></script>
-<script src="/assets/js/nav-ui.js?v=492502d9"></script>
+<script>(function(){var t=document.querySelectorAll('template[data-defer-panel]');for(var i=0;i<t.length;i++){t[i].parentNode.replaceChild(t[i].content,t[i]);}})();</script>
+<script src="/assets/js/nav.config.js?v=0e73b054"></script>
+<script src="/assets/js/changelog.js?v=0e73b054"></script>
+<script src="/assets/js/nav-registry.js?v=0e73b054"></script>
+<script src="/assets/js/core.js?v=0e73b054"></script>
+<script src="/assets/js/patient.config.js?v=0e73b054"></script>
+<script src="/assets/js/patient-ext.js?v=0e73b054"></script>
+<script src="/assets/js/data/abx.data.js?v=0e73b054"></script>
+<script src="/assets/js/abx.js?v=0e73b054"></script>
+<script src="/assets/js/data/tox.data.js?v=0e73b054"></script>
+<script src="/assets/js/tox.js?v=0e73b054"></script>
+<script src="/assets/js/data/scores.data.js?v=0e73b054"></script>
+<script src="/assets/js/scores.js?v=0e73b054"></script>
+<script src="/assets/js/data/care.data.js?v=0e73b054"></script>
+<script src="/assets/js/care.js?v=0e73b054"></script>
+<script src="/assets/js/app-promo.js?v=0e73b054"></script>
+<script src="/assets/js/nav-markup.js?v=0e73b054"></script>
+<script src="/assets/js/nav-ui.js?v=0e73b054"></script>
 </body>
 </html>

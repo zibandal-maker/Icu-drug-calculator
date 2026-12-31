@@ -213,6 +213,9 @@ var NavUI = (function (R) {
         .map(function (d) { return d.name + (d.nameKr ? ' (' + d.nameKr.split('·')[0].trim() + ')' : ''); });
       dl.textContent = names.length ? '포함 약물: ' + names.join(', ') : '';
     }
+
+    var dg = document.querySelector('[data-page-digest]');
+    if (dg) dg.hidden = !(it && dg.getAttribute('data-digest-tab') === it.tab);
   }
 
   /* ───────── 상태 표시 ───────── */

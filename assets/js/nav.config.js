@@ -116,31 +116,31 @@
     },
     items: [
       /* ── 약물 ── */
-      { id: 'vp', tab: 'vp', group: 'drug', label: '승압', icon: '🔴', slug: 'vasopressor',
+      { id: 'vp', tab: 'vp', group: 'drug', label: '승압', icon: '🔴', slug: 'vasopressor', digest: 'drugs',
         keywords: ['승압제', 'vasopressor', 'inotrope', '쇼크', '노르에피네프린', '바소프레신', '에피네프린', '도파민', '도부타민', '페닐에프린'],
         seo: { title: '승압제·강심제 mL/hr 계산기 (노르에피네프린·바소프레신)',
                h1: '승압제·강심제 용량 계산',
                description: '노르에피네프린·바소프레신·에피네프린·페닐에프린·도부타민·도파민의 mcg/kg/min ↔ mL/hr 자동 계산. 농도 세팅별 계산, 용량 임계 경고(2차 승압제·스테로이드 고려 구간) 포함.',
                intro: '환자 체중을 한 번 입력하면 승압제·강심제의 주입 속도(mL/hr)와 용량(mcg/kg/min)이 양방향으로 계산됩니다. 국내에서 흔히 쓰는 농도 세팅을 기본값으로 제공하며, 용량 구간별 참고 경고를 함께 표시합니다.' } },
-      { id: 'sd', tab: 'sd', group: 'drug', label: '진정', icon: '😴', slug: 'sedation',
+      { id: 'sd', tab: 'sd', group: 'drug', label: '진정', icon: '😴', slug: 'sedation', digest: 'drugs',
         keywords: ['진정', '진통', 'sedation', 'analgesia', 'NMBA', '근이완', '삽관', 'RSI', '덱스메데토미딘', '미다졸람', '프로포폴', '레미펜타닐', '펜타닐', '로큐로늄', '수가마덱스', '할로페리돌', '섬망'],
         seo: { title: '진정·진통·근이완제 지속주입 계산기 (덱스메데토미딘·프로포폴)',
                h1: '진정·진통·근이완제 용량 계산',
                description: '덱스메데토미딘·미다졸람·프로포폴·레미펜타닐·펜타닐·펜토바르비탈·로큐로늄·베큐로늄 지속주입 mL/hr 계산과 수가마덱스·에토미데이트·할로페리돌 용량.',
                intro: 'ICU 진정·진통(analgosedation), 신경근차단제, 이뇨제 지속주입의 용량과 주입 속도를 체중 기준으로 계산합니다.' } },
-      { id: 'cardio', tab: 'cardio', group: 'drug', label: '심혈관', icon: '🫀', slug: 'cardiovascular',
+      { id: 'cardio', tab: 'cardio', group: 'drug', label: '심혈관', icon: '🫀', slug: 'cardiovascular', digest: 'drugs',
         keywords: ['항부정맥', '혈압', 'antiarrhythmic', '아미오다론', '딜티아젬', '에스몰롤', '라베탈롤', '니카르디핀', '니트로글리세린', '밀리논', '아데노신', '디곡신', '리도카인'],
         seo: { title: '심혈관 약물 계산기 (아미오다론·딜티아젬·니카르디핀·밀리논)',
                h1: '심혈관·항부정맥·강압제 용량 계산',
                description: '밀리논·딜티아젬·리도카인·아미오다론·아데노신·베라파밀·디곡신·에스몰롤·라베탈롤·니트로글리세린·니카르디핀의 볼루스·지속주입 용량과 mL/hr 계산.',
                intro: '강심제, 항부정맥제, 정맥 강압제의 부하·유지 용량과 주입 속도를 정리했습니다.' } },
-      { id: 'ot', tab: 'ot', group: 'drug', label: '이외', icon: '💙', slug: 'other-drugs',
+      { id: 'ot', tab: 'ot', group: 'drug', label: '이외', icon: '💙', slug: 'other-drugs', digest: 'drugs',
         keywords: ['인슐린', '헤파린', '옥트레오타이드', 'PPI', '에소메프라졸', '판토프라졸', '날록손', '플루마제닐', '비타민K', '길항제', '라식스', '푸로세미드', '케프라', '레베티라세탐', '중탄산나트륨'],
         seo: { title: '인슐린·헤파린·PPI·라식스 지속주입 및 길항제 계산기',
                h1: '인슐린·헤파린·이뇨제·PPI·길항제 용량 계산',
                description: '인슐린 지속주입, 헤파린, 푸로세미드(라식스), 옥트레오타이드, PPI(에소메프라졸·판토프라졸) 지속주입, 레베티라세탐(케프라), 중탄산나트륨, 날록손·플루마제닐 길항제, 비타민K 용량 계산.',
                intro: '중환자실에서 자주 쓰는 지속주입 약물과 길항제를 모았습니다.' } },
-      { id: 'abx', tab: 'abx', group: 'drug', label: '항생제', icon: '🦠', slug: 'antibiotics', beta: true,
+      { id: 'abx', tab: 'abx', group: 'drug', label: '항생제', icon: '🦠', slug: 'antibiotics', digest: 'abx', beta: true,
         keywords: ['항생제', 'antibiotic', '항균제', '신기능 용량', 'CrCl 용량', '투석 용량', 'CRRT 용량', '간기능 용량', '반코마이신', '메로페넴', '콜리스틴', '항진균', '항바이러스'],
         enter: ['renderAbxTab'],
         seo: { title: 'ICU 항생제 신기능 용량 계산기 (CrCl·투석·CRRT·간기능 조절)',
@@ -163,7 +163,7 @@
                h1: '범용 인퓨전 계산기',
                description: '어떤 약물이든 믹스 농도를 넣으면 용량 ↔ mL/hr를 변환합니다. mg·mcg·unit, /kg/min·/hr 단위 지원.',
                intro: '목록에 없는 약물도 믹스 정보만으로 주입 속도와 용량을 계산할 수 있습니다.' } },
-      { id: 'score', tab: 'score', group: 'calc', label: 'Scores', icon: '📊', slug: 'scores', beta: true,
+      { id: 'score', tab: 'score', group: 'calc', label: 'Scores', icon: '📊', slug: 'scores', digest: 'scores', beta: true,
         keywords: ['점수', 'score', 'SOFA', 'SOFA-2', 'APACHE', 'GCS', 'RASS', 'CAM-ICU', '섬망', 'qSOFA', 'CURB-65', 'MELD', 'MELD 3.0', 'Child-Pugh', '중증도'],
         enter: ['renderScoreTab'],
         seo: { title: '중환자 점수 계산기 (SOFA-2·SOFA·APACHE II·GCS·RASS·CAM-ICU·MELD 3.0)',
@@ -201,7 +201,7 @@
                h1: '응급약물 신속 참조 용량',
                description: '심정지, 아나필락시스, 고칼륨혈증, 서맥·빈맥, 경련 등 응급 상황의 1차 약물 용량을 한 화면에서 참조합니다.',
                intro: '응급 상황별 핵심 약물과 성인 표준 용량을 정리했습니다. 원내 프로토콜과 함께 확인하십시오.' } },
-      { id: 'tox', tab: 'tox', group: 'emg', label: '중독·해독제', icon: '☠️', slug: 'toxicology', beta: true,
+      { id: 'tox', tab: 'tox', group: 'emg', label: '중독·해독제', icon: '☠️', slug: 'toxicology', digest: 'tox', beta: true,
         keywords: ['중독', 'poisoning', '독성학', 'toxicology', '해독제', 'antidote', '농약', '음독', '제초제', '아세트아미노펜', 'NAC', '유기인', '글루포시네이트', '글리포세이트', '일산화탄소', '번개탄', '뱀교상', '살모사', 'EXTRIP'],
         enter: ['renderToxTab'],
         seo: { title: '중독·해독제 계산기 (아세트아미노펜 NAC·유기인계·글루포시네이트·뱀교상)',
@@ -210,7 +210,7 @@
                intro: '대한의사협회지 응급 해독제 특집, 대한임상독성학회 자료, 국립중앙의료원 거점병원 비축 목록을 1차 근거로 정리했습니다. 체중을 입력하면 해독제 용량이 자동 계산됩니다.' } },
 
       /* ── 기타 ── */
-      { id: 'care', tab: 'care', group: 'etc', label: 'ICU Daily Check', icon: '📋', slug: 'daily-check', beta: true,
+      { id: 'care', tab: 'care', group: 'etc', label: 'ICU Daily Check', icon: '📋', slug: 'daily-check', digest: 'care', beta: true,
         keywords: ['daily check', '데일리 체크', '일일점검', '회진', '체크리스트', 'checklist', 'FAST HUGS', 'FASTHUGS BID', '번들', 'bundle',
                    '스트레스궤양', 'SUP', 'DVT', 'VTE', '혈전예방', 'VAP', '커프압', '도뇨관', '섬망', '욕창', '눈 보호'],
         enter: ['renderCareTab'],
@@ -234,6 +234,24 @@
              h1: 'ICU 약물 계산기 — 중환자실 인퓨전·전해질·환기·CRRT',
              description: 'ICU 약물 용량 계산기. 승압제·진정·진통제·항부정맥제 mL/hr 자동 계산, 전해질 교정·ABGA, 인공호흡기, CRRT, 수액 I/O·영양, 응급약물 참조. 의료전문가용 참고 도구.',
              intro: '중환자실 의료진을 위한 참고용 계산 도구입니다. 환자 체중을 한 번 입력하면 모든 계산기에 반영됩니다. 아래 메뉴에서 영역별 계산기로 이동할 수 있습니다.' }
+    },
+    /* 정적 SEO 본문 (빌드 전용) — 페이지마다 고유한 정적 텍스트를 넣어 '중복 페이지' 판정을 막는다.
+       - deferPanels: 현재 페이지 외 정적 탭 패널은 <template>로 보관 → 앱 스크립트 직전 즉시 복원 (최종 DOM 동일)
+       - 항목의 digest 키 → sources[키]. 데이터는 런타임과 같은 단일 소스(전역 변수)를 빌드 시 읽는다.
+       - 섹션 추가 = sections[]에 객체 1개. 필드: list(배열 경로)·name·alt·note·group({key,list}=분류 라벨) */
+    seoStatic: {
+      deferPanels: true,
+      panelPrefix: 'tab-',
+      digestLabel: '📖 이 페이지 항목 요약',
+      sources: {
+        drugs:  { file: 'js/core.js', global: 'DRUGS', sections: [ { byTab: true, name: 'name', alt: 'nameKr', altFirst: true, note: 'sub' } ] },
+        abx:    { file: 'js/data/abx.data.js', global: 'ABX_DATA', sections: [ { list: 'drugs', name: 'name', alt: 'kr', group: { key: 'cls', list: 'classes' } } ] },
+        tox:    { file: 'js/data/tox.data.js', global: 'TOX_DATA', sections: [
+                  { list: 'antidotes', label: '해독제', name: 'name', alt: 'kr', note: 'for' },
+                  { list: 'poisons', label: '중독 물질', name: 'name', note: 'key' } ] },
+        scores: { file: 'js/data/scores.data.js', global: 'SCORES_DATA', sections: [ { list: 'scores', name: 'name', alt: 'full' } ] },
+        care:   { file: 'js/data/care.data.js', global: 'CARE_DATA', sections: [ { list: 'items', name: 'title', note: 'short' } ] }
+      }
     }
   };
 
