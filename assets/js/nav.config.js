@@ -28,7 +28,7 @@
        - counter: 누적 방문 카운터. 브라우저당 하루 1회 POST. 서버 = static-prod/api/visit.js (Upstash Redis) */
     analytics: {
       vercel: { enabled: true, manual: true, scriptSrc: '/_vercel/insights/script.js' },
-      counter: { enabled: true, endpoint: '/api/visit', dayKey: 'icucalc-visit-day', seenKey: 'icucalc-visit-seen',
+      counter: { enabled: true, endpoint: '/api/visit/', dayKey: 'icucalc-visit-day', seenKey: 'icucalc-visit-seen',
                  tz: 'Asia/Seoul', delayMs: 1500 }
     },
     /* 상단 메뉴 바 — 순서 = 표시 순서. 항목 1개 그룹은 팝업 없이 바로 이동(directIfSingle) */
