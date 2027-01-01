@@ -248,6 +248,7 @@ var NavUI = (function (R) {
     remember(it);
     if (!state.silent) recordRoute(tab);
     if (it && !it.noPage) applySeo(it);
+    if (window.IcuAnalytics) window.IcuAnalytics.route();
   }
 
   function go(tab, opts) {

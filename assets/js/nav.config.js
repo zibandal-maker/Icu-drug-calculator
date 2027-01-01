@@ -19,7 +19,17 @@
       /* 검색엔진 소유 확인 메타 (prod 빌드에만 삽입) — 추가 = 한 줄 */
       siteVerification: [
         { name: 'naver-site-verification', content: '71f9e0c0ec3082d7b6022017adc5dd68d3ee64aa' }
-      ]
+      ],
+      /* 서비스워커가 가로채지 않을 경로 (API·통계·앱 링크 검증) */
+      swBypass: ['/api/', '/_vercel/', '/.well-known/']
+    },
+    /* 사용 통계 — 환자 입력값·식별자는 전송하지 않는다 (privacy.html 3항)
+       - vercel.manual: 자동 추적을 끄고 첫 로드 + 앱 내 메뉴 이동마다 pageview 직접 전송 (replaceState 이동도 집계)
+       - counter: 누적 방문 카운터. 브라우저당 하루 1회 POST. 서버 = static-prod/api/visit.js (Upstash Redis) */
+    analytics: {
+      vercel: { enabled: true, manual: true, scriptSrc: '/_vercel/insights/script.js' },
+      counter: { enabled: true, endpoint: '/api/visit', dayKey: 'icucalc-visit-day', seenKey: 'icucalc-visit-seen',
+                 tz: 'Asia/Seoul', delayMs: 1500 }
     },
     /* 상단 메뉴 바 — 순서 = 표시 순서. 항목 1개 그룹은 팝업 없이 바로 이동(directIfSingle) */
     groups: [
