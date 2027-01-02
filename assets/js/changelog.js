@@ -9,6 +9,11 @@ var CHANGELOG = {
   maxShow: 2,
   delayMs: 500,
   entries: [
+    { version: '4.0.4', date: '2027-01', headline: 'Norepinephrine 경고 표시 수정',
+      items: [
+        { icon: '⚠️', key: true, text: 'Norepinephrine: 0.25 mcg/kg/min 이상에서 떠야 할 용량 경고가 화면에 보이지 않던 오류를 수정했습니다.' },
+        { icon: '💉', text: 'Norepinephrine 입력 상한을 3 mcg/kg/min으로 통일했습니다. 1 이상은 "고용량"으로 빨갛게 표시됩니다.' }
+      ] },
     { version: '4.0.3', date: '2026-12', headline: '임상 근거 수정 4건',
       items: [
         { icon: '⚡', key: true, text: 'Levetiracetam 상태간질: 응급 카드와 계산기를 60 mg/kg(최대 4,500 mg), 10분에 걸쳐 주입(ESETT)으로 통일했습니다.' },

@@ -7,7 +7,7 @@
    ═══════════════════════════════════════════════════════════════ */
 (function (root) {
   var NAV_CONFIG = {
-    version: '4.0.0-beta.1',
+    version: '4.0.4',   /* = CHANGELOG.entries[0].version (테스트로 일치 확인) */
     site: {
       origin: 'https://icucalc.kr',
       name: 'ICU 약물 계산기',

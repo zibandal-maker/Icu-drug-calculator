@@ -809,6 +809,9 @@ var HEP_PROTO = {
   note:'원내 헤파린 노모그램·aPTT 목표가 있으면 그 기준 우선. 일차 PCI 중 용량은 시술 프로토콜 따름.',
   src:'Raschke 1993 · ACC/AHA ACS · Garcia CHEST 2012'
 };
+/* Norepinephrine 용량 범위 — 카드 부제·슬라이더·입력칸·상태 판정 단일 소스
+   max = 표시·입력 상한(난치성 쇼크에서 드물게 사용하는 구간 포함, 2027-01 결정). 고용량 경고는 dose.thresholds(danger)가 따로 담당 */
+var NOREPI_DOSE = { default:0.1, unit:'mcg/kg/min', min:0.025, max:3, step:0.025 };
 var PPI_CFG = {
   key:'ppi', cardId:'c-ppi',
   dose:{ default:8, unit:'mg/hr', min:2, max:8, step:1, concUnit:'mg', mode:'hr', quick:[4,6,8] },
@@ -840,15 +843,15 @@ var DRUGS = [
   color:'#dc2626',
   name:'Norepinephrine',
   nameKr:'Norpin · 큐프린',
-  sub:'0.025–3 mcg/kg/min · 3가지 세팅',
+  sub:NOREPI_DOSE.min+'–'+NOREPI_DOSE.max+' '+NOREPI_DOSE.unit+' · 3가지 세팅',
   badges:[['bd-red','🔴 1st Line']],
   /* P0-1: 용량 메타 — DATA 단일소스 (농도세팅과 무관한 임상 상한·다단계 임계)
      근거: SSC 2026(스테로이드 시작 NE ≥0.25 ≥4h), SSC 2021(Vasopressin 시점·용량), SCCM(0.01–3), StatPearls, ACEP Refractory Shock 2025, Martin/PulmCrit */
   dose:{
-    default:0.1, unit:'mcg/kg/min', min:0.025, max:1.0, nearFactor:0.85,
+    default:NOREPI_DOSE.default, unit:NOREPI_DOSE.unit, min:NOREPI_DOSE.min, max:NOREPI_DOSE.max, step:NOREPI_DOSE.step,
     thresholds:[
       { at:0.25, level:'caution', msg:'≥4시간 지속 시 hydrocortisone 200 mg/일(50 mg q6h 또는 지속주입) 추가 고려 (SSC 2026) · Vasopressin 0.03 u/min 추가 고려 (SSC 2021·실무, 2026은 시점·용량 미명시)', src:'ssc2026,ssc2021' },
-      { at:1.0,  level:'danger',  msg:'고용량 — ICU 사망률 급증(관찰 ~90%). 원인 재평가·다약제 병용', src:'martin,pulmcrit' }
+      { at:1.0,  level:'danger',  msg:'고용량 — 원인 재평가·다약제 병용', src:'martin,pulmcrit' }
     ]
   },
   body:`
@@ -872,16 +875,16 @@ var DRUGS = [
       </div>
       <div class="mix-custom-result" id="mix-res-norepi">= 32.0 mcg/mL</div>
     </div>
-    <div class="slider-wrap"><input type="range" id="norepi-sl" min="0.025" max="3" step="0.025" style="accent-color:#dc2626;" oninput="syncInput('norepi-sl','norepi-d',cNorepi)"></div>
+    <div class="slider-wrap"><input type="range" id="norepi-sl" min="${NOREPI_DOSE.min}" max="${NOREPI_DOSE.max}" step="${NOREPI_DOSE.step}" style="accent-color:#dc2626;" oninput="syncInput('norepi-sl','norepi-d',cNorepi)"></div>
     <div class="titration-row">
-      <button class="tit-btn" type="button" onclick="titrate('norepi-d','norepi-sl',-0.025,cNorepi)">−</button>
-      <div class="tit-val-wrap"><input type="number" id="norepi-d" value="0.1" min="0.025" max="3" step="0.025" inputmode="decimal" oninput="syncSlider('norepi-d','norepi-sl');cNorepi()"><span class="tit-unit">mcg/kg/min</span></div>
-      <button class="tit-btn" type="button" onclick="titrate('norepi-d','norepi-sl',0.025,cNorepi)">＋</button>
-      <span class="tit-step">± 0.025</span>
+      <button class="tit-btn" type="button" onclick="titrate('norepi-d','norepi-sl',-${NOREPI_DOSE.step},cNorepi)">−</button>
+      <div class="tit-val-wrap"><input type="number" id="norepi-d" value="${NOREPI_DOSE.default}" min="${NOREPI_DOSE.min}" max="${NOREPI_DOSE.max}" step="${NOREPI_DOSE.step}" inputmode="decimal" oninput="syncSlider('norepi-d','norepi-sl');cNorepi()"><span class="tit-unit">mcg/kg/min</span></div>
+      <button class="tit-btn" type="button" onclick="titrate('norepi-d','norepi-sl',${NOREPI_DOSE.step},cNorepi)">＋</button>
+      <span class="tit-step">± ${NOREPI_DOSE.step}</span>
       <div class="qbtns"><button class="qbtn" type="button" onclick="setDSlider('norepi-d','norepi-sl',0.05,cNorepi)">0.05</button><button class="qbtn" type="button" onclick="setDSlider('norepi-d','norepi-sl',0.1,cNorepi)">0.1</button><button class="qbtn" type="button" onclick="setDSlider('norepi-d','norepi-sl',0.2,cNorepi)">0.2</button><button class="qbtn" type="button" onclick="setDSlider('norepi-d','norepi-sl',0.5,cNorepi)">0.5</button><button class="qbtn" type="button" onclick="setDSlider('norepi-d','norepi-sl',1.0,cNorepi)">1.0</button></div>
     </div>
     <div id="norepi-res" class="res-big empty"><span class="res-big-num empty">체중 입력 후 계산</span></div>
-    <div id="norepi-warn" class="ban ban-warn" style="display:none;"></div>
+    <div id="norepi-warn"></div>
   `
 },
 {
@@ -932,7 +935,7 @@ var DRUGS = [
   name:'Epinephrine',
   nameKr:'에피네프린',
   sub:'4mg/250mL (16 mcg/mL) · 0.01–0.5 mcg/kg/min',
-  badges:[['bd-orange','🟠 Refractory'],['bd-green','✓검증']],
+  badges:[['bd-orange','🟠 Refractory']],
   /* P0-1 A: 용량 메타 (현재값 DATA화·무회귀) */
   dose:{ default:0.05, unit:'mcg/kg/min', min:0.01, max:0.5, conc:16, concUnit:'mcg', mode:'wt_min',
     thresholds:[
@@ -2146,20 +2149,34 @@ function titrate(inputId, sliderId, step, fn){
   if(sl) sl.value=nv;
   fn();
 }
-function renderBig(elId, rate, dose, minD, maxD, unit, note){
+/* 용량 상태 판정(순수 함수). highAt = 상한보다 낮은 고용량(danger) 임계가 있는 약물만 — 상한 안이어도 '정상 범위'로 표시하지 않기 위함 */
+var DOSE_NEAR = 0.85;
+function doseHighAt(m){
+  if(!m||!m.thresholds) return null;
+  var hit=m.thresholds.filter(function(t){ return t.level==='danger' && t.at<m.max; });
+  return hit.length?hit[0].at:null;
+}
+function doseLevel(dose, maxD, highAt){
+  if(dose>maxD) return { lvl:'danger', label:'범위 초과' };
+  if(highAt!=null){
+    if(dose>=highAt) return { lvl:'danger', label:'고용량' };
+    if(dose>=highAt*DOSE_NEAR) return { lvl:'warn', label:'고용량 근접' };
+    return { lvl:'ok', label:'정상 범위' };
+  }
+  return dose>=maxD*DOSE_NEAR ? { lvl:'warn', label:'상한 근접' } : { lvl:'ok', label:'정상 범위' };
+}
+function renderBig(elId, rate, dose, minD, maxD, unit, note, highAt){
   var el=document.getElementById(elId);
   if(!el) return;
-  var over=dose>maxD, near=dose>=maxD*0.85;
-  var lvl=over?'danger':near?'warn':'ok';
+  var st=doseLevel(dose,maxD,highAt), lvl=st.lvl;
   var tags={ok:'tag-ok',warn:'tag-warn',danger:'tag-danger'};
-  var lbls={ok:'정상 범위',warn:'상한 근접',danger:'범위 초과'};
   el.className='res-big '+lvl;
   el.innerHTML='<div class="res-big-l">'
     +'<div class="res-big-numline"><div class="res-big-num '+lvl+'">'+(rate>999?'>999':fmt(rate))+'</div>'
     +'<div class="res-big-unit">'+(unit||'mL / hr')+'</div></div>'
     +'<div class="res-big-dose">'+(note||dose+' — BWT '+bwt()+' kg')+'</div>'
     +'</div><div class="res-big-r">'
-    +'<span class="res-big-tag '+tags[lvl]+'">'+lbls[lvl]+'</span>'
+    +'<span class="res-big-tag '+tags[lvl]+'">'+st.label+'</span>'
     +'</div>';
 }
 function setDopaInfo(){
@@ -2220,7 +2237,7 @@ function cNorepi(){
   /* 농도 폴백: 리터럴 32 제거 → NOREPI_F[0].conc_ugml (DATA 참조) */
   var norepiConc=norepiWrap&&norepiWrap.classList.contains('open')?getConc('norepi',NOREPI_F[0].conc_ugml,'mcg'):NOREPI_F[norepiFi].conc_ugml;
   /* 임상 상한 m.max는 농도세팅(norepiFi)과 무관 — 세팅연동 상한 버그 수정됨 */
-  renderBig('norepi-res',d*bwt()*60/norepiConc,d,m.min,m.max,'mL / hr',d+' '+m.unit+' · BWT '+bwt()+' kg');
+  renderBig('norepi-res',d*bwt()*60/norepiConc,d,m.min,m.max,'mL / hr',d+' '+m.unit+' · BWT '+bwt()+' kg',doseHighAt(m));
   renderDoseWarn('norepi-warn','c-norepi',d);
 }
 function cEpi(){
